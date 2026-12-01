@@ -1,0 +1,306 @@
+<section>
+    <h1>Reflection</h1>
+    <h2>CS-3180</h2>
+</section>
+
+<section>
+    <h2>Metaprogramming</h2>
+    <ul>
+        <li>Treat other programs (functions, routines, etc) as data</li>
+        <li>Macros + Decorators</li>
+        <li>Last type we'll discuss in depth:</li>
+        <li>Reflection</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Reflection</h2>
+    <ul>
+        <li><i>The ability for a program to examine or modify aspects of itself at runtime</i></li>
+        <li>Introspect its own metadata</li>
+        <li>E.g. what are the names of my fields, methods, decorators, etc</li>
+        <li>Lisp is reflective by the nature of its homoiconicity</li>
+    </ul>
+    <!-- mirror emoji graphic -->
+</section>
+
+<section>
+    <h2>Java Reflection</h2>
+    <ul>
+        <li>Java's standard library has <code class="language-java">java.lang.reflect</code></li>
+        <li>Before we dive into this, need to get some vocabulary first</li>
+        <li>Class is a blueprint for Object</li>
+        <li>But Java also has Class Objects</li>
+    </ul>
+</section>
+
+<section>
+    <ul>
+        <li>Calling <code>getClass()</code></li>
+        <li>Class Object who's type is Class you called it on</li>
+        <li>Let's play around with this a bit</li>
+    </ul>
+    <img src="ReflectiveClasses.png" width="750">
+</section>
+
+<section>
+    <h2>Reflection Space</h2>
+    <ul>
+        <li>Once we have a class object, we are now in reflection space</li>
+        <li>Enables you to see all of the things your LSP sees</li>
+        <li>Use this as data, at runtime</li>
+        <li>Let's see the things we have access to now</li>
+    </ul>
+    <pre class="move-up-2"><code class="language-java">class Dog {... }
+
+public static void main(String[] args) {
+    Dog d = new Dog();
+    // clazz is convention, since class is reserved
+    Class&lt;Dog> clazz = d.getClass();        
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Java Reflection</h2>
+    <ul>
+        <li><code>?</code> is the wildcard generic operator</li>
+        <li>Mostly there because the <code>getClass()</code> method cannot be absolutely sure what it is an instance of</li>
+        <li>(e.g. could be a subclass of <code>Dog</code>)</li>
+        <li>"This is a Java type, but I don't know or care what type it is"</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Dynamic Class Creation</h2>
+    <ul>
+        <li>Using this, you can turn a string into a <code>Class<?></code></li>
+        <li><code>Class.forName("Dog")</code></li>
+        <li>No instance has been created yet</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-java">class Dog {
+    // ...
+}
+
+public class ReflectionTest {
+    public static void main(String[] args) throws ClassNotFoundException {
+        String input = "Dog";
+        Class&lt;?> clazz = Class.forName(input);
+        System.out.println(clazz);
+    }
+}</code></pre>
+</section>
+
+<section>
+    <h2>Flesh out our class</h2>
+    <ul>
+        <li>To really show the power of reflection, our class needs more state</li>
+        <li>Let's give it some:</li>
+        <li>Private Fields</li>
+        <li>Public and Private Methods</li>
+        <li>(public) Constructors (for now)</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Full Dog Class</h2>
+    <ul>
+        <li>Mix of public/private methods/fields</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-java full-width" data-line-numbers="-1|1-10|13-27|-1">class Dog {
+    public int ageInDogYears = 0;
+    private String name;
+    private Color color;
+    
+    public Dog(String name, Color c){
+        this.ageInDogYears = 0;
+        this.name = name;
+        this.color = c;
+    }
+
+    // rich people do this right?
+    public Dog(Dog other){
+        this.ageInDogYears = other.ageInDogYears;
+        this.name = other.name;
+        this.color = c;
+    }
+
+    private void playFetch(){
+        System.out.println(this.name + "Plays fetch");
+    }
+
+    @Override
+    public String toString(){
+        return this.name + ", " + this.ageInDogYears + ", " + this.color;
+    }
+}</code></pre>
+</section>
+
+<section>
+    <h2>Dynamic Instantiation</h2>
+    <ul>
+        <li>Instantiate a class via a <code>Constructor&lt;?&gt;</code></li>
+        <li>Specify which constructor we want</li>
+        <li>Dyn. Dispatch will still call the correct <code>toString()</code></li>
+    </ul>
+    <pre class="move-up-2"><code class="language-java" data-line-numbers="" data-noescape>Class&lt;?&gt; clazz = Class.forName("Dog");
+Constructor&lt;?&gt; constr = clazz.getDeclaredConstructor(
+    String.class,
+    Color.class
+);
+
+Object dog = constr.newInstance(
+    "Clifford", 
+    Color.RED
+);
+System.out.println(dog);</code></pre>
+</section>
+
+<section>
+    <h2>Dynamic Type Checking</h2>
+    <ul>
+        <li>Consider what we are really doing here</li>
+        <li>We have shifted our type errors</li>
+        <li>From compile-time to run-time</li>
+        <li>Deferred verification to runtime, making this code <i>dynamically-typed</i></li>
+        <li>In an otherwise statically typed language</li>
+        <li>Enables all the benefits and flexibility of a dynamically-typed language in Java</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Dynamic Field Access</h2>
+    <ul>
+        <li>Access fields dynamically via <code>getDeclaredField(s)()</code></li>
+        <li><code>clazz</code> and <code>instance</code> interact with each other</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-java" data-line-numbers="">Class&lt;?> clazz = Class.forName("Dog");
+Constructor&lt;?> constructor = clazz.getDeclaredConstructor(
+    String.class,
+    Color.class
+); 
+
+Object instance = constructor.newInstance(
+    "Clifford", 
+    Color.RED
+);
+
+Field f = clazz.getDeclaredField("ageInDogYears");
+System.out.println(f.get(instance));</code></pre>
+</section>
+
+
+<section>
+    <h2>Dynamic Method Access</h2>
+    <ul>
+        <li>Use <code>getMethod</code> to access a method from a string</li>
+        <li><code>invoke</code> to call it, with arguments if needed</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-java" data-line-numbers="">Class&lt;?> clazz = Class.forName("Dog");
+Constructor&lt;?> constructor = clazz.getDeclaredConstructor(
+    String.class,
+    Color.class
+); 
+
+Object instance = constructor.newInstance(
+    "Clifford", Color.RED);
+
+Method m = clazz.getMethod("toString"); // pass argument types if needed
+String output = (String) m.invoke(instance); // pass arguments literals
+System.out.println(output);</code></pre>
+</section>
+
+<section>
+    <h2>Encapsulation</h2>
+    <ul>
+        <li>What happens if we try this for a private field?</li>
+        <li>Well the data is encapsulated, but when we look at <i>where</i> the runtime error occurs...</li>
+        <li>We can still create the Field/Method object</li>
+        <li>We just can't access it</li>
+        <li>Let's "fix" that!</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Access Modifiers</h2>
+    <ul>
+        <li>Fields/Method have a <code>setAccessible</code> method on them!</li>
+        <li>Yikes!</li>
+    </ul>
+    <pre class="move-up-2"><code class="language-java" data-line-numbers="">Class&lt;?> clazz = Class.forName("Dog");
+Constructor&lt;?> constructor = clazz.getDeclaredConstructor(
+    String.class,
+    Color.class
+); 
+
+Object instance = constructor.newInstance("Clifford", Color.RED);
+
+Field f = clazz.getDeclaredField("color"); // pass argument types if needed
+f.setAccessible(true); 
+Color c = (Color) f.get(instance);
+System.out.println(c);</code></pre>
+
+</section>
+
+<section>
+    <h2>Breaking Encapsulation</h2>
+    <ul>
+        <li>There are actually some classes in the std. library</li>
+        <li>That <i>require</i> you to change an access modifier to use it</li>
+        <li>You can actually make constructors private!</li>
+        <li>Prevent instantiation*</li>
+        <li>*Without reflection</li>
+        <li>Enter <code>sun.misc.unsafe</code></li>
+    </ul>
+</section>
+
+<section>
+    <h2>Sun Misc Unsafe</h2>
+    <ul>
+        <li>Old-School Java Package for low-level access</li>
+        <li>Allocate memory</li>
+        <li>This will likely not work in future JDK versions, need special setup in current JDK</li>
+        <li>Easier to show than demo: </li>
+    </ul>
+    <pre class="move-up-1"><code class="language-java" data-line-numbers="">Field f = Unsafe.class.getDeclaredField("theUnsafe");
+f.setAccessible(true);
+unsafe = (Unsafe) f.get(null);</code></pre>
+
+<pre class="move-up-1">https://www.baeldung.com/java-unsafe</pre>
+</section>
+
+<section>
+    <h2>Other Languages</h2>
+    <ul>
+        <li>Reflection is not limited to Java</li>
+        <li>Dynamically typed languages like JS and Python have similar mechanisms</li>
+        <li>(This is what we were doing when we were accessing methods/fields of a Python class via a string)</li>
+        <li>Technically, this is all <i>run-time</i> reflection</li>
+        <li>Zig (+others) have a much stronger form called <i>compile-time</i> reflection</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Aside: Is Java Homoiconic?</h2>
+    <ul>
+        <li>Homoiconicity: code and data share the same representation</li>
+        <li>Fields are data and can be treated like such!</li>
+        <li>Consensus is actually <i>NO</i></li>
+        <li>Since ALL of the code (e.g. individual statements) cannot be represented</li>
+    </ul>
+    <pre class="move-up-1">https://wiki.c2.com/?HomoiconicExampleInJava</pre>
+</section>
+
+<section>
+    <h2>Summary</h2>
+    <ul>
+        <li>Reflection is a metaprogramming technique</li>
+        <li>Allows for programs to introspect their own components</li>
+        <li>In OOP languages, this means accessing fields and methods</li>
+        <li>Can be done dynamically, at runtime</li>
+    </ul>
+</section>
+
+<section>
+    <h1>Questions?</h1>
+</section>

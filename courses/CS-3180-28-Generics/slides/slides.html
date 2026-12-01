@@ -1,0 +1,356 @@
+<section>
+    <h1>Generics</h1>
+    <h2>CS-3180</h2>
+</section>
+
+<!-- intro to generics -->
+<!-- type bounds in generics -->
+<!-- type erasure in Java-->
+<!-- monomorphization in Rust -->
+<!-- blank implementations for traits -->
+<!-- maybe also mention C++ -->
+<!-- Reification in kotlin-->
+
+<section>
+    <h2>Generics</h2>
+    <ul>
+        <li>We've talked about how traits, enum, and structs</li>
+        <li>All contribute to a rich (algebraic) type system</li>
+        <li>Final step of modular data</li>
+        <li>Parametrization of type information itself</li>
+        <li>Typically done via <i>generics</i></li>
+        <li>Many ways to implement generics</li>
+    </ul>
+</section>
+
+<!-- in a reified languages, how many implementations will be created vs non reified language -->
+
+<section>
+    <h2>Casting Data</h2>
+    <ul>
+        <li>Changing the type of data at runtime</li>
+        <li>Typically called a <i>cast</i></li>
+        <li>Casting will often fail (not all data can be re-interpreted)</li>
+        <li>Especially when we are missing information (type narrowing)</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-java" data-line-numbers="">double myDouble = 9.78;
+int myInt = (int) myDouble; 
+// information is lost, explicit "cast"
+    </code></pre>
+</section>
+
+<section>
+    <h2>Re-usability</h2>
+    <ul>
+        <li>In most languages, usually a "common" type for all data</li>
+        <li><code>Object</code> in Java (<code>t</code> in Lisp)</li>
+        <li>"Least Common Ancestor"</li>
+        <li>Every Dog is an Object, but I lose information if I store it as such</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Type Storage</h2>
+    <div class="horizontal-container">
+        <ul>
+            
+            <li>Chose to store data in a more "abstract"</li>
+            <li>We have to cast, which could fail at runtime</li>
+        </ul>
+        <img src="DogCatObject.png" width="200">
+    </div>
+    <pre class="move-up-1"><code class="language-java" data-line-numbers="">public static void main(String[] args) {
+        Object o = new Dog();
+        o.bark(); // fails to compile
+        
+        Dog temp = (Dog) o;
+        temp.bark();
+    }</code></pre>
+</section>
+
+<section>
+    <h2>Collections</h2>
+    <ul>
+        <li>If we were making our own <code>List</code> type</li>
+        <li>We need to chose how to store arbitrary data</li>
+        <li>Could use <code>Object</code>, but we lose significant type safety</li>
+        <li>We would have to cast things everywhere</li>
+        <li>Passing the type of data as a parameter is an ideal fix</li>
+        <li>Enter Generics:</li>
+    </ul>
+</section>
+
+
+<section>
+    <pre><code class="language-java" data-line-numbers="">// dramatic oversimplification, this won't compile
+class ArrayList&lt;E> extends AbstractList&lt;E> {
+    private E[] internalArr;
+    public MyList(){
+        // initialize internalArr
+    }
+}
+</code></pre>
+<ul>
+    <li>Type is bound to class (or methods) scope</li>
+    <li>Whenever we instantiate the type</li>
+    <li>Specify the generic parameter</li>
+    <pre class=""><code class="language-java" data-line-numbers="">ArrayList&lt;String> list = new ArrayList&lt;>();
+list.add("Hello");
+String first = list.get(0);</code></pre>
+</ul>
+</section>
+
+<section>
+    <h2>Type-Safety</h2>
+    <ul>
+        <li><i>Compile-time</i> type safety</li>
+        <li>For this instance, it will always get me <code>String</code>s back</li>
+        <li>The compiler is doing a lot of heavy lifting here</li>
+        <li>This type-safety doesn't extend as far as it look</li>
+        <li>Let's take a look at another example:</li>
+    </ul>
+</section>
+
+<section>
+    <ul>
+        <li>Check a type at runtime via <code>instanceof</code></li>
+
+    </ul>
+    <pre class="move-up-1"><code class="language-java" data-line-numbers="-1|7|-1">public &lt;T> void printFirstAndObj(ArrayList&lt;T> list, Object o){
+    T first = list.get(0);
+
+    System.out.println("First of list was: " + first);
+    System.out.println("Object was: " + o);
+
+    if(o instanceof T){
+        System.out.println("T was the same type as o");
+    }
+
+}</code></pre>
+<ul>
+    <li class="fragment">Line 7 causes a compile error!</li>
+    <li class="fragment">Even though the compiler knows what the type is</li>
+    <li class="fragment">It refuses to let you check the type at runtime</li>
+</ul>
+</section>
+
+<section>
+    <h2>Type Erasure</h2>
+    <ul>
+        <li>Remember that casting works, but is just unsafe</li>
+        <li>Java "erases" generic types to an <code>Object</code> at run-time</li>
+        <li>At compile-time, it substitutes <code>Object</code> and casts where applicable</li>
+        <li>Let's see what actually happens when you compile generic code:</li>
+    </ul>
+</section>
+
+<section>
+    <ul>
+        <li>Don't have to worry about casting our data</li>
+        <li>Always getting a <code>String</code> back</li>
+    </ul>
+    <pre><code class="language-java" data-line-numbers="-1|1-9|11-18|-1">public static &lt;T> T firstOrDefault(
+        ArrayList&lt;T> items, T fallback) {
+    if (items.isEmpty()) {
+        return fallback;
+    }
+
+    T first = items.get(0);
+    return first;
+}
+
+public static void main(String[] args) {
+    ArrayList&ltString> names = new ArrayList<>();
+    names.add("Ada");
+
+    String result = firstOrDefault(names, "Default");
+    System.out.println(result.toUpperCase());
+
+}</code></pre>
+</section>
+
+<section>
+    <ul>
+        <li>That code compiles into this</li>
+        <li>(Approximately, at the bytecode level)</li>
+    </ul>
+    <pre><code class="language-java" data-line-numbers="-1|1-8|10-17|-1">public static Object firstOrDefault(
+        ArrayList items, Object fallback) {
+    if (items.isEmpty()) {
+        return fallback;
+    }
+    Object first = items.get(0);
+    return first;
+}
+
+public static void main(String[] args) {
+    ArrayList names = new ArrayList();
+    names.add("Ada");
+
+    // Compiler inserts a cast to String at the call site
+    String result = (String) firstOrDefault(names, "Default");
+    System.out.println(result.toUpperCase());
+}</code></pre>
+</section>
+
+<section>
+    <h2>Type Erasure</h2>
+    <ul>
+        <li>That cast wil <i>always</i> safe</li>
+        <li>But no type information is carried at runtime</li>
+        <li>With a bounded generic, it defaults to the least common ancestor</li>
+        <li>Cannot check generic types at runtime</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-java" data-line-numbers="">// compile error: both methods erase to the same signature. 
+public class ErasureClash {    
+    public void process(ArrayList&lt;String> list) {}
+    public void process(ArrayList&lt;Integer> list) {} 
+}</code></pre>
+</section>
+
+<section>
+    <h2>How do we fix this?</h2>
+    <ul>
+        <li>Java introduced type erasure mostly for backward compatibility</li>
+        <li>(<code>Object</code> was actually the best way to handle this at one point)</li>
+        <li>Why not just have a more advanced compiler?</li>
+        <li>Add in the type information at run-time</li>
+        <li class="fragment">If the compiler can prove it, you can do this!</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Runtime Reification</h2>
+    <ul>
+        <li>Kotlin does this! (it's still a JVM language)</li>
+        <li>Must be used on an <code>inline</code>d function</li>
+        <li>Allows the compiler to see what it is called with</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-kotlin" data-line-numbers="">inline fun &lt;reified T> isInstanceOf(value: Any): Boolean {
+    // check values type at run time
+    return value is T
+}
+
+fun main() {
+    println(isInstanceOf&lt;String>("Hello"))
+    println(isInstanceOf&lt;Int>("Hello"))
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Runtime Reification</h2>
+    <ul>
+        <li>Reification is implemented many different ways under the hood</li>
+        <li>Typically makes the type's bigger in bytecode</li>
+        <li>C#, Dart, and Swift all have similar features</li>
+        <li>But is there a better way?</li>
+        <li>Something we can handle at compile-time instead of run-time</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Monomorphization</h2>
+    <ul>
+        <li>If the compiler can "see" the callsite</li>
+        <li>It knows what <i>all</i> the generic types used are</li>
+        <li>The compiler can generate different versions of the functions</li>
+        <li>Allows for static dispatch</li>
+        <li>Take a look at a Rust example:</li>
+    </ul>
+
+</section>
+
+<section>
+    <ul>
+        <li>On the surface, the code functions the same way</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="-1|1-10|12-25|-1">fn first_or_default&lt;T> (vec: Vec&lt;T>, def: T) -> T {
+
+    let maybe_first = vec.into_iter().next();
+
+    match maybe_first {
+        Some(first) => first,
+        None => def,
+    }
+
+}
+
+fn main() {
+    let vec1: Vec&lt;&str> = vec![
+        "Alice",
+        "Bob",
+        "Charlie",
+    ];
+
+    let vec2: Vec&lt;i32> = vec![
+        1, 2, 3
+    ];
+
+    let value1 = first_or_default(vec1, "Derek");
+    let value2 = first_or_default(vec2, 0);
+}</code></pre>
+<ul>
+    <li>The Rust compiler is smart enough to see this function is <i>only ever called with</i> <code>&str</code> and <code>i32</code></li>
+</ul>
+</section>
+
+<section>
+    <h2>Monomorphization</h2>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">// oversimplification again, requiring a lifetime specifier
+fn first_or_default_str(vec: Vec&lt;&str>, def: &str) -> &str</code></pre>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn first_or_default_i32(vec: Vec&lt;i32>, def: i32) -> i32
+    </code></pre>
+    <ul>
+        <li>Two versions of the function are generated</li>
+        <li>Achieve polymorphism, without dynamic dispatch</li>
+        <li>Does this for every time you call a function with a new generic</li>
+        <li>Fast, bloats binary size dramatically</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Monomorphization</h2>
+    <ul>
+        <li>You can provide type bounds the same you can in Java</li>
+        <li>(but you may just want <code>dyn Trait</code> instead)</li>
+        <li>C++ calls this same feature <code>Templates</code></li>
+        <li>Combine with Rust ADT system, allowing for blanket implementations:</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Blanket Implementations</h2>
+    <ul>
+        <li>Implement a trait, for all types that satisfy a bound</li>
+        <li>Impossible with ADT's and monomorphic generics</li>
+    </ul>
+    <pre class="move-up-2"><code class="language-rust" data-line-numbers="">trait Log {
+    fn log(&self);
+}
+// implement Log for ANY type T that implements Display
+// syntactic details are not important for our purposes
+impl&lt;T> Log for T 
+where 
+    T: Display, 
+{
+    fn log(&self) {
+        println!("[LOGGED]: {}", self);
+    }
+}</code></pre>
+</section>
+
+<section>
+    <h2>Summary</h2>
+    <ul>
+        <li>Generics parametrize data type instead of values</li>
+        <li><i>Type Erasure</i> erases type information at runtime</li>
+        <li><i>Reification</i> restores that information at runtime</li>
+        <li><i>Monomorphization</i> is the process where a compiler generates generates generic implementations</li>
+        <li>Rust compiler is crazy powerful once again</li>
+    </ul>
+</section>
+
+<section>
+    <h1>Questions?</h1>
+</section>

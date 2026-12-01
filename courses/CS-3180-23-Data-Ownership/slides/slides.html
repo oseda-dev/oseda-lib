@@ -1,0 +1,324 @@
+<section>
+    <h1>Data Ownership</h1>
+    <h2>CS-3180</h2>
+</section>
+
+<section>
+    <h2>Rust</h2>
+    <div class="horizontal-container">
+
+        <ul>
+            <li>Unique approach to memory management</li>
+            <li>Generally, you won't need to worry about allocation</li>
+            <li>Allowing data to flow through your program</li>
+            <li>Keep track of who it belongs to</li>
+        </ul>
+        <img src="ferris.png" width="300">
+    </div>
+</section>
+
+<section>
+    <h2>Ownership</h2>
+    <ul>
+        <li><i>Ownership</i> is a set of rules that govern how to manage memory</li>
+        <li>Prevents need for a garbage collector</li>
+        <li>Or <code>malloc</code> + <code>free</code></li>
+        <li>Ownership is determined entirely at compile time</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Ownership Rules:</h2>
+    <ul>
+        <li>1. Every <i>value</i> has an owner</li>
+        <li>2. There can only be <i>one</i> owner at a time</li>
+        <li>3. When the owner goes out of <i>scope</i> the value will be dropped</li>
+        <li>Data is only valid while it is still within scope</li>
+    </ul>
+</section>
+
+
+<section>
+    <h2>Drop</h2>
+    <ul>
+        <li>Once any variable (including our <code>Strings</code>) goes out of scope</li>
+        <li>Rust calls the <code>drop</code> function on it</li>
+        <li>Its <i>lifetime</i> has ended</li>
+        <li>This also applies when data is re-assigned</li>
+        <li>Invalids the data</li>
+        <li>Go a little deeper with a more complex type</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Heap Data</h2>
+    <ul>
+        <li>Everything we talked about before had a known, fixed size</li>
+        <li>Meaning it can be stack allocated</li>
+        <li>String <i>literals</i> (<code>&str</code>) have a fixed size (known at compile time)</li>
+        <li>Strings generally (<code>String</code>) do not, so they need to be heap allocated</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Strings</h2>
+    <ul>
+        <li><code>::</code> is a namespace lookup (instead of a method)</li>
+        <li><code>String</code>s can be mutated, literals cannot</li>
+        <li>Difference comes down to memory</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn main() {
+    let mut s: String = String::from("Hello");
+    let literal: &str = ", world!";
+
+    s.push_str(literal);
+    println!("{s}");
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Slices</h2>
+    <ul>
+        <li><code>&str</code> are often called <i>string slices</i></li>
+        <li>Immutable view into another string (static literal, stack, or heap)</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn main() {
+    let my_string = String::from("Rust Memory");
+    let slice: &str = &my_string[0..4];
+    println!("{slice}");
+
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>String Owners</h2>
+    <ul>
+        <li>When we make a new <code>String</code> variable</li>
+        <li>Create a <i>binding</i> between the label and the data</li>
+        <li>That label takes <i>ownership</i> of the data</li>
+        <li>If we were to attempt to copy this data, something weird happens</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn main() {
+    let bind_one = String::from("Hello world");
+
+    let bind_two = bind_one;
+    println!("{bind_one}");
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Move Semantics</h2>
+    <ul>
+        <li>We got a compile-time error</li>
+        <li>"Borrow of moved value: <i>bind_one</i>"</li>
+        <li>Think back to our ownership rules</li>
+        <li>Data can only have one owner at a time</li>
+        <li>The previous variable no longer owns the data</li>
+        <li>Ownership is transfer, the data is <i>moved</i></li>
+    </ul>
+</section>
+
+<section>
+    <h2>How do we fix this?</h2>
+    <ul>
+        <li>Simplest way: Just tell Rust to <code>clone</code> the data</li>
+        <li>Most types chose to implement <code>clone()</code></li>
+        <li>Copying heap data like this is expensive</li>
+        <li>Try to avoid it if you can</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn main() {
+    let bind_one = String::from("Hello world");
+
+    let bind_two = bind_one.clone();
+    println!("{bind_one}");
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Borrowing</h2>
+    <ul>
+        <li>Better way: Change the way you take ownership</li>
+        <li>When you pass data to a function</li>
+        <li>You are assigning the parameters (local variables scoped to the function)</li>
+        <li>The data from the caller</li>
+        <li>This has some ownership implications</li>
+        <li>Let's see that:</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Parameter Ownership</h2>
+    <ul>
+        <li>We can't print <code>s</code> later</li>
+        <li>Because <code>calculate_length</code> took ownership of our data</li>
+    </ul>
+    <pre class="move-up-2"><code class="language-rust" data-line-numbers="-1|1-4|5-11|-1">fn calculate_length(s: String) -> usize {
+    s.len()
+}
+
+fn main() {
+    let s = String::from("Hello world");
+
+    calculate_length(s);
+
+    println!("{s}");
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Borrowing</h2>
+    <ul>
+        <li>How do we restore ownership?</li>
+        <li>We could possibly return the data, but that's not practical</li>
+        <li>We need a way of making a reference to the data, without actually taking ownership of it</li>
+        <li>Enter: Borrowing</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Borrowing</h2>
+    <ul>
+        <li>Denote a parameter as accepting a <i>borrow</i> of data</li>
+        <li>Using <code>&</code></li>
+        <li><code>s</code> is now a reference to String</li>
+        <li>We also need to pass it as a reference</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn calculate_length(s: &String) -> usize {
+    s.len()
+}
+
+fn main() {
+    let s = String::from("Hello world");
+    let len = calculate_length(&s);
+    println!("{s} of len: {len}");
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Immutable References</h2>
+    <ul>
+        <li>Remember parameters are just local variables</li>
+        <li>Same mutability rules apply</li>
+        <li>Take a look at this snippet:</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">// attempts to create a side-effect 
+fn change(some_string: &String){
+    some_string.push_str(", world!");
+}
+
+fn main() {
+    let s = String::from("Hello");
+    change(&s);
+    println!("{s}");
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Mutable References</h2>
+    <ul>
+        <li>We need to explicitly tell the compiler that this reference is <i>mutable</i></li>
+        <li>Change borrow at callie, denoting side-effects</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="-1|1-4|6-11|-1">// attempts to create a side-effect 
+fn change(some_string: &mut String){
+    some_string.push_str(", world!");
+}
+
+fn main() {
+    // since this variable changes, it MUST be marked as mut
+    let mut s = String::from("Hello");
+    change(&mut s);
+    println!("{s}");
+}
+</code></pre>
+
+</section>
+
+<section>
+    <h2>Inconsistencies</h2>
+    <ul>
+        <li>Why didn't we have this issue before with ints?</li>
+        <li>Why does the following code work?</li>
+        <li>Doesn't this violate ownership rules?</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+
+fn main() {
+    let a = 5;
+    let b = 6;
+
+    let sum = add(a, b);
+    println!("{a} + {b} = {sum}")
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Copy vs. Clone</h2>
+    <ul>
+        <li>Small, fixed-size types are often considered "cheap"</li>
+        <li>They're not very expensive to copy the (often stack) data</li>
+        <li>Implement a trait under the hood called <code>Copy</code></li>
+        <li>Things are cheap, will just copy the data without needing to borrow</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Hold on?</h2>
+    <ul>
+        <li>Did we say before that we couldn't use scope as a memory dropping mechanic?</li>
+        <li>Yes, but <i>why</i> couldn't we do it before?</li>
+    </ul>
+        <pre class="move-up-2"><code class="language-c" data-line-numbers="">// mallocs some data (heap)
+int* create_heap_integer(int value) {
+    int *ptr = (int*)malloc(sizeof(int));
+    *ptr = value;
+
+    return ptr;
+}
+// ...
+int *my_number = create_heap_integer(42);
+// ...
+</code></pre>
+</section>
+
+<section>
+    <h2>Scope</h2>
+    <ul>
+        <li>If this were in Rust, the ownership would have been transfer</li>
+        <li>Back to the pointer, then back to whoever used it in main (returning transfers ownership)</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-c" data-line-numbers="-1|1-7|9-20|-1">int* create_heap_integer(int value) {
+    int *ptr = (int*)malloc(sizeof(int));
+    *ptr = value;
+
+    return ptr;
+}
+
+int *my_number = create_heap_integer(42);
+</code></pre>
+</section>
+
+<section>
+    <h2>Summary</h2>
+    <ul>
+        <li>Rust memory management is governed by a set of rules</li>
+        <li>Parameters steal ownership of data</li>
+        <li>Pass references with <code>&</code></li>
+        <li>Mutability rules apply</li>
+        <li>Small fixed-size stack data copies data automatically</li>
+    </ul>
+</section>
+
+<section>
+    <h1>Questions?</h1>
+</section>

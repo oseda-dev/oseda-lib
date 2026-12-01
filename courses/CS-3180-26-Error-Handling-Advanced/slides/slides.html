@@ -1,0 +1,321 @@
+<section>
+    <h1>Error Handling Advanced</h1>
+    <h2>CS-3180</h2>
+</section>
+
+
+
+<section>
+    <h2>Error Handling</h2>
+    <ul>
+        <li>When things go wrong, we used <code>Result&lt;T></code></li>
+        <li>Very flexible option</li>
+        <li>We'll look at some other Options (pun intended)</li>
+        <li>As well as how to integrate them into the type system</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Options</h2>
+    <ul>
+        <li><code>Result</code> is used everywhere in the standard library</li>
+        <li>With a mix of types for the generics</li>
+        <li>But often things don't "go wrong"</li>
+        <li>They are simply "missing"</li>
+    </ul>
+
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">enum Result&lt;T, E> {
+    Ok(T),
+    Err(E),
+}</code></pre>
+</section>
+
+<section>
+    <h2>Null</h2>
+    <ul>
+        <li>Almost all languages handle a missing value with <code>null</code> / <code>nil</code></li>
+        <li><code>null</code> is often credited to Tony Hoare (QuickSort Invented)</li>
+        <li>"Because it was so easy to implement!"</li>
+        <li>Added null references to ALGOL in 1965</li>
+        <li>Later called it the "Billion Dollar Mistake"</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Rust and Null</h2>
+    <ul>
+        <li>Rust simply does not have the concept of null</li>
+        <li><code>null</code> is almost always a runtime error</li>
+        <li><code>NullPointerException</code> extends <code>RuntimeException</code> in Java</li>
+        <li>In Rust, if the data is invalid, the compiler will ensure it doesn't run</li>
+        <li>Rust solves this problem with the Option type</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Option</h2>
+    <ul>
+        <li>This definition is <i>everything</i> you need to not have null</li>
+        <li><code>Option</code> is a generic enum</li>
+        <li><code>Option::None</code> is a variant, but not a invalid reference</li>
+        <li><code>Option::Some</code> variant that wraps the data</li>
+    </ul>
+
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">pub enum Option&lt;T> {
+    None,
+    Some(T),
+}</code></pre>
+</section>
+
+<section>
+    <h2>Option</h2>
+    <ul>
+        <li>Let's re-examine our divide function from before</li>
+        <li>Use <code>Some(...)</code> to return <code>Option::Some</code> variant</li>
+        <li>Use <code>None</code> to return <code>Option::None</code></li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn divide(num: f64, demon: f64) -> Option&lt;f64> {
+    if demon == 0.0 {
+        None 
+    } else {
+        Some(num / demon)
+    }
+}
+</code></pre>
+</section>
+
+
+<section>
+    <h2>Option vs. Result</h2>
+    <ul>
+        <li>Accomplish similar goals</li>
+        <li>Use whichever is more idiomatic to your use case</li>
+        <li>I tend to reach for <code>Result</code> more than <code>Option</code></li>
+        <li>Let's look at how they both fit into Rust error handling system a little deeper</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Domain-Specific Errors</h2>
+    <ul>
+        <li>Before, we had a lot <code>Result</code> whose error variant held a string</li>
+        <li>The standard library often gives a more <i>specific</i> error type</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">let path: &str = "file.txt";
+// read a file content into a string
+let result: Result&lt;String, std::io::Error> 
+    = fs::read_to_string(path);
+</code></pre>
+</section>
+
+<section>
+    <h2>Multiple Error Types</h2>
+    <ul>
+        <li>If we wanted to use the <code>?</code> operator</li>
+        <li>We would need a consistent type to return</li>
+        <li>What type could we even put here?</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn read_and_parse_number(path: &str) -> Result&lt;i32, ???> {
+    // wants to return a std::io::Error
+    let contents = fs::read_to_string(path)?;
+
+    // wants to return a std::num::ParseIntError
+    let number: i32 = contents.trim().parse()?;
+
+    Ok(number + 10)
+}
+</code></pre>
+</section>
+
+
+<section>
+    <h2>Stack Problems</h2>
+    <ul>
+        <li>Rust needs to know how much space to allocate for your data</li>
+        <li>Different types might have different sizes</li>
+        <li>A solution to this starts by allocating data on the heap</li>
+        <li><code>Box&lt;T></code> special type that puts T on the heap</li>
+        <li>Returns a <i>constant-sized</i> pointer to that data</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Heap Allocations</h2>
+
+    <ul>
+        <li>Heap Allocation on its own</li>
+        <li>Not particularly useful</li>
+        <li>Rust will mostly coerce pointers for you</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">let a: Box&lt;i32> = Box::new(45);
+
+// use deref if needed, Box will do this for you
+println!("Value of a was: {}", *a);
+println!("Value of a was: {}", a);</code></pre>
+</section>
+
+<section>
+    <h2>Dynamic Dispatch</h2>
+    <ul>
+        <li>Almost all error types are secretly implementing an <code>Error</code> trait</li>
+        <li>(Traits are similar to interfaces, more on this later)</li>
+        <li>But <code>std::error::Error</code> is a uniform type we can return</li>
+        <li>Need to use the <code>dyn</code> keyword to opt-in to dynamic dispatch</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Box + Dyn</h2>
+    <ul>
+        <li>Revisit that previous example</li>
+        <li>Use both <code>Box</code> and <code>dyn</code></li>
+        <li>(Typically you won't qualify all of these types)</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn read_and_parse_number(path: &str) 
+        -> Result&lt;i32, Box&lt;dyn std::error::Error>> {
+    // can return Error
+    let contents = fs::read_to_string(path)?;
+    
+    // can return Error
+    let number: i32 = contents.trim().parse()?;
+
+    Ok(number + 10)
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Concise Control Flow</h2>
+    <ul>
+        <li>You are always welcome to <code>match</code> Result and Option</li>
+        <li>Can get very verbose very quickly</li>
+        <li>Rust provides special syntax to handle things more concisely</li>
+        <li><code>if let</code> and <code>let else</code></li>
+    </ul>
+</section>
+
+<section>
+    <h2>If Let</h2>
+    <ul>
+        <li>Often, you only care about the "success" case</li>
+        <li><code>Some</code> or <code>Ok</code> match</li>
+        <li>If you always matched, you would often get:</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">let optional = Some(7);
+
+match optional {
+    Some(i) => println!("A long string and {:?}", i),
+    _ => {},
+};
+</code></pre>
+</section>
+
+<section>
+    <h2>If Let</h2>
+    <ul>
+        <li><code>if let Some(bind) = value</code></li>
+        <li>Destructures value into binding within the scope</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">let number = Some(7);
+if let Some(i) = number {
+    println!("Matched {:?}", i);
+}
+
+let letter: Option&lt;i32> = None;
+
+// use else to specify failure case
+if let Some(i) = letter {
+    println!("Matched {:?}", i);
+} else {
+    println!("Didn't match a number");
+}</code></pre>
+</section>
+
+<section>
+    <h2>Let else</h2>
+    <ul>
+        <li>Often, we want to early return from a function</li>
+        <li>Common in other error handling systems</li>
+        <li>Use <code>let Ok(bind) = expression else {...}</code></li>
+        <li>Works with both <code>Ok(...)</code> + <code>Some(...)</code></li>
+        <li>Let's see that:</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Let Else</h2>
+    <ul>
+        <li>Syntax almost feels backwards</li>
+        <li>Commonly used with <code>Option</code></li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="=1|2-5|-1">fn parse_and_print(s: Option&lt;&str>) -> i32 {
+    let Some(parse_me) = s else {
+        println!("None provided");
+        return 0;
+    };
+
+    if let Ok(value) = parse_me.parse() {
+        println!("{value}");
+        return value;
+    }
+    // probably don't want something like this
+    0
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Conversions</h2>
+    <ul>
+        <li>If a value is missing</li>
+        <li>There might not be a sensible default to match to</li>
+        <li>But <code>?</code> only works for <code>Result</code></li>
+        <li>Very common to want to convert from <code>Option</code> to <code>Result</code></li>
+        <li>Few methods, but I'll show you the most common</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Ok Or</h2>
+    <ul>
+        <li>Function on <code>Option</code> that transforms it into a result</li>
+        <li><code>Some(...)</code> -> <code>Ok(...)</code></li>
+        <li>You provide the error variant</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">let maybe_value: Option&lt;i32> = Some(42);
+
+let result = maybe_value.ok_or("Value was missing"); 
+
+match result {
+    Ok(num) => println!("Matched: {num}"),
+    Err(err) => println!("Error: {err}")
+}</code></pre>
+</section>
+
+<section>
+    <h2>Unwrap Or</h2>
+    <ul>
+        <li>Both <code>Result</code> and <code>Option</code> provide an <code>or_else</code> method</li>
+        <li>"Give me the value, or else..."</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">let some_val: Option<&str> = Some("Rust");
+let none_val: Option<&str> = None;
+
+println!("{}", some_val.unwrap_or("Default"));
+println!("{}", none_val.unwrap_or("Default"));</code></pre>
+</section>
+
+<section>
+    <h2>Summary</h2>
+    <ul>
+        <li>Rust provides <code>Option</code> for optional values</li>
+        <li>No concept of null</li>
+        <li><code>Box&lt;dyn Error></code> for dynamic error handling</li>
+        <li><code>if let</code> and <code>let else</code> for conciseness</li>
+        <li>Convert between types explicitly</li>
+    </ul>
+</section>
+
+<section>
+    <h1>Questions?</h1>
+</section>

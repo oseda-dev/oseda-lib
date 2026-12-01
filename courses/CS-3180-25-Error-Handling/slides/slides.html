@@ -1,0 +1,406 @@
+<section>
+    <h1>Error Handling</h1>
+    <h2>CS-3180</h2>
+</section>
+
+<section>
+    <h2>Errors</h2>
+    <div class="horizontal-container">
+
+        <ul>
+            <li>Errors a <i>normal</i> part of programming</li>
+            <li>Errors are <i>expected</i></li>
+            <li>Assumptions of correctness rarely lead to good software</li>
+            <li>Can never cover every case</li>
+        </ul>
+        <img src="cats.png" width="250" class="move-up-2">
+    </div>
+
+</section>
+
+<section>
+    <h2>Dealing with Errors</h2>
+    <ul>
+        <li>Different languages approach errors differently</li>
+        <li>Some treat as a normal part of develops, others not so much</li>
+        <li>Changed dramatically throughout the years</li>
+        <li>Look at three approaches to this</li>
+        <li>Dive into Rust's approach</li>
+    </ul>
+</section>
+
+<section>
+    <h2>C Error Handling</h2>
+    <ul>
+        <li>Very basic system</li>
+        <li>Checking <code>NULL</code> and return integer codes</li>
+        <pre ><code class="language-c" data-line-numbers="">#include &lt;stdio.h>
+#include &lt;errno.h>
+
+int main() {
+    // writes to a global errno variable
+    FILE *fp = fopen("non_existent_file.txt", "r");
+    
+    if (fp == NULL) {
+        printf("Error code: %d\n", errno);         
+    }
+    return 0;
+}</code></pre>
+    </ul>    
+</section>
+
+<section>
+    <h2>Error Codes</h2>
+    <ul>
+        <li>Main's return becomes the exit code (checked later)</li>
+        <li>This isn't really even an error system</li>
+        <li>Just checking whether things are valid</li>
+        <li>Good practice, but it fails to scale well to large software</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Types</h2>
+    <div class="horizontal-container">
+
+        <ul>
+            <li>A better type system can solve this</li>
+            <li>Build types into the language</li>
+            <li>Maybe throw in specific syntax</li>
+            <li>This is how Java got its error handling</li>
+            <li>But we'll pick on Python</li>
+        </ul>
+        <img class="move-up-2" src="duke.png" width="250">
+    </div>
+</section>
+
+<section>
+    <h2>Exceptions</h2>
+    <ul>
+        <li>Many modern error handling is built around Exceptions</li>
+        <li>Building types for <i>what</i> could go wrong in your code</li>
+        <li>Introduce expression blocks for both cases</li>
+        <li><code>try</code> block for code that could fail</li>
+        <li><code>catch/except</code> block(s) for how to handle it</li>
+        <li><code>finally</code> block for cleanup (always runs)</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Python Exceptions</h2>
+    <ul>
+        <li>Specify different exceptions that <i>could</i> occur</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-python" data-line-numbers="-1|1-3|4-5|6-7|8-13|-1">try:
+    file = open("data.txt", "r")
+    value = 10 / int(file.readline())
+except FileNotFoundError as e:
+    print(f"File missing: {e}")
+except ZeroDivisionError:
+    print("Cannot divide by zero.")
+finally:
+    print("Cleaning up resources...")
+    try:
+        file.close()
+    except NameError:
+        pass</code></pre>
+</section>
+
+<section>
+    <h2>Exceptions Systems</h2>
+    <ul>
+        <li>Java goes even further and differentiates between</li>
+        <li>Compile-time (<i>checked</i>) exceptions</li>
+        <li>Run-time (<i>un-checked</i>) exceptions</li>
+        <li>Also differentiates between recoverable and non-recoverable</li>
+        <li>Same <code>try/catch/finally</code> style of error handling</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Try/Catch Issues</h2>
+    <ul>
+        <li>This is improvement on C for sure</li>
+        <li>Developers tend to take issue with a few things</li>
+        <li>Problem lies in the control flow</li>
+        <li>Code is not read as it is executed</li>
+        <li>Re-examine that example</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Hidden Goto</h2>
+    <div class="horizontal-container">
+        <ul>
+            <li>Try can jump to many places</li>
+            <li>Could also raise a <code>ValueError</code>, that lacks a <code>except</code></li>
+        </ul>
+        <pre class="move-up-3"><code class="language-python" data-line-numbers="">try:
+    file = open("data.txt", "r")
+    value = 10 / int(file.readline())
+except FileNotFoundError as e:
+    print(f"File missing: {e}")
+except ZeroDivisionError:
+    print("Cannot divide by zero.")
+finally:
+    print("Cleaning up resources...")
+    try:
+        file.close()
+    except NameError:
+        pass # could be un-initialized</code></pre>
+    </div>
+    <ul>
+        <li>Silently jump to the caller, a catch block, or a finally</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Where to go now?</h2>
+    <ul>
+        <li>Fundamental problem is about interruption</li>
+        <li>Standard flow is stopped, passed elsewhere</li>
+        <li>Dealt with via special syntax</li>
+        <li>Instead of treating these as "exceptions"</li>
+        <li>Take a page out of C's book, treated them as values</li>
+        <li>Returned both the data, and any errors</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Errors as Values</h2>
+    <div class="horizontal-container">
+        <ul>
+            <li>Golang says this is a simple problem to solve</li>
+            <li>Every function that could fail, returns a tuple</li>
+            <li>Normal function <i>return value</i></li>
+            <li>And an <i>Error value</i></li>
+            <li>Check it everytime you call it!</li>
+        </ul>
+        <img src="gopher.png" width="250">
+    </div>
+</section>
+
+<section>
+    <h2>Go Errors</h2>
+    <div class="horizontal-container">
+
+        <ul>
+            <li>Return type is <code>(int, error)</code></li>
+            <li>Return <code>nil</code> error if success</li>
+        </ul>
+        <pre class="move-up-3"><code class="language-go" data-line-numbers="-1|1-7|9-17|10|11-14|-1" data-trim data-no-escape>func divide(a, b int) (int, error) {
+  if b == 0 {
+      return 0, errors.New("Can't divide by 0")
+	}
+    
+	return a / b, nil
+}
+
+func main() {
+  result, err := divide(10, 2)
+	if err != nil {
+    fmt.Println("Error caught:", err)
+		return
+	}
+    
+	fmt.Println("Success, result was: ", result)
+}</code></pre>
+</div>
+<ul>
+    <li>Check both when function is called</li>
+</ul>
+</section>
+
+<section>
+    <h2>Go Errors</h2>
+    <ul>
+        <li>Solves both problems at once</li>
+        <li>Simple solution, but can get annoying</li>
+        <li>Codebase is filled with <code>if err != nil {...}</code></li>
+        <li>Also must check <i>what</i> the error actually is</li>
+        <li>Let's look at how Rust handles this</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Rust Errors</h2>
+    <ul>
+        <li>Rust errors are <i>enums</i></li>
+        <li>Come in two separate forms:</li>
+        <li><code>Result</code> -> Code that may/may not succeed</li>
+        <li><code>Option</code> -> Code that may/may not return a value</li>
+        <li>We'll look at <code>Result</code> today, but they are both similar</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Result</h2>
+    <div class="horizontal-container">
+        <ul>
+            <li>Generic Type defined via standard library</li>
+
+        </ul>
+        <pre class="move-up-2"><code class="language-rust" data-line-numbers="">enum Result&lt;T, E> {
+    Ok(T), // success case
+    Err(E), // error case
+}</code></pre>
+    </div>
+    <ul>
+        <li>Return this from your functions instead</li>
+        <li>Define what each generic is</li>
+        <li>Error type is often defined via standard library</li>
+        <li>But can be <i>any type</i> (e.g <code>String</code>)</li>
+        <li>Let's see an example:</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Result Usage</h2>
+    <ul>
+        <li>Return a <code>Result&lt;f64, String></code></li>
+        <li><code>Err(...)</code> creates a Result&lt;_, Err></li>
+        <li><code>Ok(...)</code> creates a Result&lt;Data, _></li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn divide(num: f64, denom: f64) -> Result&lt;f64, String> {
+    if denom == 0.0 {
+        Err(String::from("Cannot divide by zero"))
+    } else {
+        Ok(num / denom)
+    }
+}</code></pre>
+</section>
+
+<section>
+    <h2>Handling Results</h2>
+    <ul>
+        <li>Pattern <code>match</code> and unpack the output</li>
+        <li>Use the data within scope of the match</li>
+        <li>Progress, but some issues:</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn main() {
+    let x = 10.0;
+    let y = 0.0;
+
+    match divide(x, y) {
+        Ok(value) => println!("Success! Result: {value}"),
+        Err(error) => println!("Error occurred: {error}"),
+    }
+
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Extracting data</h2>
+    <ul>
+        <li><code>value</code> is only valid within the match</li>
+        <li>Probably want to use the result later in the code</li>
+        <li>What should <code>res</code> be in the <code>Err(error)</code> case</li>
+    </ul>
+    <pre><code class="language-rust" data-line-numbers="">let res = match divide(x, y) {
+    Ok(value) => value,
+    Err(error) => ???,
+};</code></pre>
+</section>
+
+<section>
+    <h2>Data Extraction</h2>
+    <ul>
+        <li>Eventually, there will be a sensible value to return</li>
+        <li>"If this goes wrong, use this instead"</li>
+        <li>Sometimes the option might be "stop the program!"</li>
+        <li>We call this <i>panicking</i></li>
+        <li>Use <code>.unwrap()</code> if we want the data now or panic</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn main() {
+    let x = 10.0;
+    let y = 0.0;
+
+    let res = divide(x, y).unwrap();
+}</code></pre>
+</section>
+
+
+<section>
+    <h2>Don't Panic</h2>
+    <ul>
+        <li>Panicking is not <i>idiomatic</i>, avoid it at all costs</li>
+        <li>Very often, if a function you call can go wrong</li>
+        <li>Your function can also go wrong</li>
+        <li>Rust provides a mechanism to <i>propagate</i> your errors</li>
+        <li>The <code>?</code> operator unpacks a value, or returns the <i>same</i> error you just received</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Propagation</h2>
+    <ul>
+        <li><code>?</code> sends error to the caller</li>
+        <li>Otherwise, unpacks the value</li>
+    </ul>
+
+    <pre class="move-up-1"><code class="language-rust" data-no-escape="">// use the () type for nothing
+fn run_division() -> Result<(), String> {
+    // send an error to the caller, or unpack the value
+    let result = divide(10.0, 2.0)?; 
+
+    println!("Division was: {result}");
+    
+    Ok(())
+}</code></pre>
+<ul>
+    <li>Let's see full example</li>
+</ul>
+</section>
+
+<section>
+    <h2>Propagation In Action</h2>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="-1|1-7|10-17|19-28|-1">fn divide(num: f64, denom: f64) -> Result&lt;f64, String> {
+    if denom == 0.0 {
+        Err(String::from("Cannot divide by zero"))
+    } else {
+        Ok(num / denom)
+    }
+}
+
+// use the () type for nothing
+fn run_division() -> Result&lt;(), String> {
+    // send an error to the caller, or unpack the value
+    let result = divide(10.0, 2.0)?; 
+
+    println!("Division was: {result}");
+    
+    Ok(())
+}
+
+// you can actually have main return a Result
+fn main() -> Result&lt;(), String> {
+
+    let res = run_division()?;
+
+    Ok(())
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Summary</h2>
+    <ul>
+        <li>C-style error handling had <code>NULL</code> everywhere</li>
+        <li>Java/Python-style exceptions contain hidden gotos</li>
+        <li>Error's as value languages treat errors as regular data</li>
+        <li>Rust does this with the <code>Result</code> enum</li>
+        <li>We will continue error handling next time</li>
+    </ul>
+</section>
+
+<section>
+    <h1>Questions?</h1>
+</section>
+
+<!-- Option -->
+<!-- Box<dyn Error> -->
+<!-- if let -->
+<!-- let else -->
+<!-- conversion between the two -->
+<!-- other idioms -->

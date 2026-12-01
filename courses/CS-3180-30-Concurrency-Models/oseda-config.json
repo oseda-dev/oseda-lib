@@ -1,0 +1,13 @@
+{
+  "title": "CS-3180-30-Concurrency-Models",
+  "author": "ReeseHatfield",
+  "tags": [
+    "ComputerScience",
+    "Engineering",
+    "WSU-CS-3180"
+  ],
+  "last_updated": "2026-11-30T00:09:44.809451419Z",
+  "color": "#0000FF",
+  "description": "An introduction to how different programming languages approach concurrency.",
+  "license": "Apache-2.0"
+}

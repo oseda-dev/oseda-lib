@@ -1,0 +1,1 @@
+/home/rhatfield/forge/CS-3180/slides/CS-3180-29-Iterators-Monads/MonadicIterators/target/debug/MonadicIterators: /home/rhatfield/forge/CS-3180/slides/CS-3180-29-Iterators-Monads/MonadicIterators/src/main.rs

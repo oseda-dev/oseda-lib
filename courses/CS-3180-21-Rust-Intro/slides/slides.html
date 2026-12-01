@@ -1,0 +1,336 @@
+<section>
+    <h1>Rust Intro</h1>
+    <h2>CS-3180</h2>
+</section>
+
+
+<section>
+    <h2>New Language</h2>
+    <div class="horizontal-container">
+
+        <ul>
+            <li>Many of the remaining concepts we need to cover</li>
+            <li>Need at least one more language</li>
+            <li>Rust!</li>
+            <li>Let's talk motivations first</li>
+        </ul>
+        <img src="rustwhite.png">
+    </div>
+    <div class="footer"> 
+        Many examples lifted from https://doc.rust-lang.org/book/
+    </div>
+</section>
+
+
+<section>
+    <h1>White House</h1>
+    <div class="horizontal-container move-up-3">
+        
+        <ul>
+            <li>Over 50% of CVEs are memory-safety bugs</li>
+            <li>National security nightmare</li>
+            <li>Feb. 2024 Press Release</li>
+        </ul>
+        <img src="whitehouse.png" class="move-up-1">
+    </div>
+</section>
+
+
+<section>
+    <img class="move-up-1" src="press-release.png" alt="Press Release">
+</section>
+
+<section>
+    <h2>Errors</h2>
+        <ul>
+            <li>Most low level languages (C/++)</li>
+            <li>Allow control of memory</li>
+            <li>Efficiency and control</li>
+            <li>HUGE source of vulnerabilities</li>
+            <li>As we learn Rust, memory will play a much more active roll</li>
+        </ul>
+</section>
+
+<section>
+    <h2>Hello World</h2>
+    <ul>
+        <li>Let's jump right in</li>
+        <li>Declare main with <code>fn</code></li>
+        <li>Use <code>println!</code> for debugging</li>
+        <li>How do we run it?</li>
+    </ul>
+    
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn main() {
+    println!("Hello, world!");
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Compilation</h2>
+    <ul>
+        <li>Rust is a <i>compiled</i> language</li>
+        <li><i>rustc</i> is the compiler</li>
+        <li>But you'll probably never use this</li>
+        <li>You'll often use a build system instead</li>
+        <li>Check out <i>https://rust-lang.org/tools/install/</i> for installation</li>
+        <li><i>rust-analyzer</i> for VSCode</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Build Systems</h2>
+    <ul>
+        <li><i>Build systems</i> are software that manage the execution of your software</li>
+        <li>We have stayed away from them so far</li>
+        <li>Simplify run commands</li>
+        <li>Runtime arguments</li>
+        <li>Executable compilation and distribution</li>
+        <li>Dependency management</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Build Systems</h2>
+    <ul>
+        <li>Languages are mostly de-coupled from their build system</li>
+        <li>(e.g. Javascript is not NPM</li>
+        <li>Languages often have multiple available </li> 
+        <li>(e.g. Java has Maven and Gradle)</li>
+        <li>The Rust ecosystem is tightly built around the <i>Cargo</i> build system</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Cargo</h2>
+    <ul>
+        <li><code>cargo</code> command to use cargo</li>
+        <li>To create a  new project, use <code>cargo new [project_name]</code></li>
+        <li>Or initialize an empty directory as a project with <code>cargo init</code> </li>
+        <li>I tend to also pass the <code>--vcs=none</code> flag</li>
+        <li>Likely already made the repository</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Structure</h2>
+    <ul>
+        <li>You'll be greated with a structure like this</li>
+        <li><i>Cargo.toml</i> is where build system properties are managed</li>
+        <li><i>src/</i> is where you'll put your code</li>
+        <li><code>cargo run</code> to run the project</li>
+    </ul>
+    <pre><code>NewProject
+├── Cargo.toml
+└── src
+    └── main.rs</code></pre>
+</section>
+
+<section>
+    <h2>Variables and Typing</h2>
+    <ul>
+        <li>Strong and statically typed language</li>
+        <li>Will not convert for you</li>
+        <li>Checked at compile time</li>
+        <li>Rust offloads as much work to the compiler as possible</li>
+        <li><code>let</code> keyword to create variables</li>
+    </ul>
+    <pre><code class="language-rust">let name: type = value</code></pre>
+</section>
+
+<section>
+    <h2>Explicitness</h2>
+    <div class="horizontal-container">
+        <ul>
+            <li>Rust will <i>always</i> require you to be explicit</li>
+            <li>Many types of integers</li>
+            <li><code>i32</code> + <code>usize</code> will take you most of the way</li>
+        </ul>
+        <img src="int-types.png">
+    </div>
+</section>
+
+<section>
+    <h2>Mutability</h2>
+
+    <ul>
+        <li>Take a look at this code snippet</li>
+        <li class="fragment" data-fragment-index="1">Gives us a compile-time error</li>
+    </ul>
+
+    <div class="horizontal-container move-up-1">
+
+        <pre><code class="language-rust" data-line-numbers="">fn main() {
+    
+    let foo: i32 = 35;
+    
+    foo = 38;
+
+    println!("Hello, world!");
+    
+}</code></pre>
+
+    <img class="fragment" data-fragment-index="1" src="error.png" width="500">
+    </div>
+</section>
+
+<section>
+    <h2>Compiler</h2>
+    <ul>
+        <li>All data in Rust is <i>immutable</i> by default</li>
+        <li>Opt in to mutability with the <code>mut</code> keyword</li>
+        <li>Compiler is <i>extremely</i> helpful in this regard</li>
+        <li>Excellent type inference, can omit more than not</li>
+    </ul>
+
+    <pre class="move-up-2"><code class="language-rust" data-line-numbers="">fn main() {
+    
+    let mut foo: i32 = 35;
+    
+    foo = 38;
+
+    println!("Hello, world!");
+    
+}</code></pre>
+</section>
+
+<section>
+    <h2>Macros</h2>
+    <ul>
+        <li>Rust has an extensive procedural macro system</li>
+        <li>We will not go into depth with this</li>
+        <li>But macros denoted with a <code>!</code></li>
+        <li><code>println!</code> is actually a macro</li>
+        <li>This does support AST modification macros</li>
+        <li>Call them like functions</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Conditions</h2>
+    <ul>
+        <li><code>if</code> statements do not need parentheses</li>
+        <li>Work like most procedural conditionals do</li>
+    </ul>
+    <pre><code class="language-rust" data-line-numbers="">fn main() {
+    let number = 6;
+
+    if number % 4 == 0 {
+        println!("number is divisible by 4");
+    } else if number % 2 == 0 {
+        println!("number is divisible by 2");
+    } else {
+        println!("number is not divisible by 4 or 2");
+    }
+}</code></pre>    
+</section>
+
+
+<section>
+    <h2>Interpolation</h2>
+    <ul>
+        <li>Strings are a little tricky (more on this later)</li>
+        <li>Can interpolate in <code>println!</code> just like in Python</li>
+        <li>Use <code>{variable}</code> or <code>{}</code>, then pass as arguments</li>
+    </ul>
+    <pre><code class="language-rust" data-line-numbers="">fn main() {
+    let x = 5;
+    let y = 10;
+
+    println!("x = {x} and y + 2 = {}", y + 2);
+}</code></pre>
+</section>
+
+
+<section>
+    <h2>Functions</h2>
+    <ul>
+        <li>Use the <code>-></code> to denote a return type</li>
+        <li>Use the <code>return</code> keyword</li>
+    </ul>
+    <pre class="move-up-2"><code class="language-rust" data-line-numbers="">fn main() {
+    let a: i32 = 35;
+    let b: i32 = 28;
+
+    let result = add(a, b);
+    println!("Result was {}", result);
+
+}
+
+fn add(a: i32, b: i32) -> i32 {
+    println!("Calling the add function");
+    
+    a + b;
+}</code></pre>
+</section>
+
+<section>
+    <h2>Blocks</h2>
+    <ul>
+        <li>Anything within {}s is considered a block</li>
+        <li>Creates a scope</li>
+        <li>Blocks evaluate to their last expression</li>
+        <li>(This is a functionalism, <code>progn</code>)</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn main() {
+    let y = {
+        let x = 3;
+        x + 1
+    };
+
+    println!("The value of y is: {y}");
+}</code></pre>
+</section>
+
+<section>
+    <h2>Implicit Returns</h2>
+    <ul>
+        <li>Because of this, idiomatic functions will often omit the <code>return keyword</code></li>
+        <li>Only works if you <i>OMIT SEMICOLON</i></li>
+        <li>Called a "tail expression"</li>
+        <li>Check the compiler output if we don't</li>
+            <pre class=""><code class="language-rust" data-line-numbers="">fn add(a: i32, b: i32) -> i32 {
+    println!("Calling the add function");
+    
+    a + b; // fails
+    a + b // works
+}</code></pre>
+    </ul>
+</section>
+
+<section>
+    <h2>Paradigms</h2>
+    <ul>
+        <li>Rust is multi-paradigms</li>
+        <li>Mostly procedural</li>
+        <li>Borrows from OOP and FP</li>
+        <li>Only when it needs to</li>
+        <li>We will explore this later</li>
+    </ul>
+</section>
+
+<section>
+    <h2>A Caution:</h2>
+    <ul>
+        <li>Crash course on syntax</li>
+        <li>Passing data around does <i>not</i> function the way you think yet</li>
+        <li>We need to talk about memory models before we can dive into how Rust handles this</li>
+        <li>Unique approach to memory</li>
+        <li>If you don't take the time learn it, it will hurt you</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Summary</h2>
+    <ul>
+        <li>Rust is a strong, static, multi-paradigm language</li>
+        <li>Uses the Cargo build system</li>
+        <li>Variables with <code>let</code>, immutable by default</li>
+        <li>Functions with <code>fn</code> and <code>-></code></li>
+        <li>Blocks implicitly return their tail</li>
+    </ul>
+</section>
+
+<section>
+    <h1>Questions?</h1>
+</section>

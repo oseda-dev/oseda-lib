@@ -1,0 +1,300 @@
+<section>
+    <h1>Iterators and Monads</h1>
+    <h2>CS-3180</h2>
+</section>
+
+<section>
+    <h2>Iteration</h2>
+    <ul>
+        <li>We think of iteration as a fundamental concept</li>
+        <li>(Unless you're a Lisp developer)</li>
+        <li>Repitition is a kind of abstraction</li>
+        <li>We'll take a look at how this has shifted over time</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Early Days</h2>
+    <ul>
+        <li>At some level, code is an abstraction over binary</li>
+        <li>The concept of "loops" don't really exist</li>
+        <li>Your processor just handles sequentially instructions*</li>
+        <li>But Assembly is a nice abstraction over binary</li>
+        <li>Let's look at repitition in assembly</li>
+    </ul>
+</section>
+
+<section>
+    <h2>PC Manipulation</h2>
+    <ul>
+        <li>All code repitition is at a low level</li>
+        <li>Manipulating the program counter</li>
+        <li>Define a place to move it, check it</li>
+    </ul>
+    <pre><code class="" data-line-numbers="-1|1|2|3-4|5|6|2|6|2|6|-1">      MOV ECX, 10 ; move constant 10 into register
+Loop:
+      ; body of loop
+      ; ...
+      DEC ECX     ; decrement register
+      JNZ Loop    ; jump  to label if ECX is not zero
+</code></pre>
+</section>
+
+<section>
+    <h2>High Level Loops</h2>
+    <ul>
+        <li>Assembly is difficult to make meaningful abstractions in</li>
+        <li>Bootstrapped into a higher-level</li>
+        <li>Something like C or FORTRAN</li>
+        <li>C provides a few useful abstractions for loops</li>
+        <li>Start small with <code>goto</code></li>
+    </ul>
+</section>
+
+<section>
+    <h2>Goto in C</h2>
+    <div class="horizontal-container">
+        <ul>
+            <li>Borrowing assembly principles</li>
+            <li>C lets you define a label</li>
+            <li>Use a <code>goto</code> statement to shift execute elsewhere</li>
+        </ul>
+        <pre class="move-up-1"><code class="language-c" data-line-numbers="-1|4|7-9|4|-1">int main() {
+    int i = 1;
+    
+loop_start:              
+    printf("%d\n", i);   
+    i++;                 
+    if (i <= 5) {        
+        goto loop_start; 
+    }
+    
+    return 0;
+}</code></pre>
+</div>
+</section>
+
+<section>
+    <h2>While Loops</h2>
+    <div class="horizontal-container">
+
+        <ul>
+            <li>Modern Languages drop <code>goto</code></li>
+            <li>Typically replaced with safer alternatives</li>
+            <li>Cleaner Control Flow</li>
+        </ul>
+        <pre><code class="language-c" data-line-numbers="-1|4|6|4|-1">int main() {
+    int i = 1;
+
+    while (i <= 5) {
+        printf("%d\n", i);
+        i++;
+    }
+
+    return 0;
+}</code></pre>
+    </div>
+</section>
+
+<section>
+    <h2>Rust While</h2>
+    <ul>
+        <li>Rust has a <code>while</code> that functions the way your expect</li>
+        <li>Idiomatic approach is different than most languages</li>
+        <li>Remember that while loops arise when you <i>don't know</i> how many times you want to iterate</li>
+        <li>Frequently combined with <code>break</code> and <code>continue</code></li>
+    </ul>
+</section>
+
+<section>
+    <h2>Rust While True</h2>
+    <ul>
+        <li><code>loop</code> keyword repeatedly executes a body</li>
+        <li>It is an expression, that evaluates to a break</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="-1|4|6-8|-1">fn main() {
+    let mut n = 0;
+
+    let result = loop {
+        n += 1;
+        if n == 10 {
+            break n * 2;
+        }
+    };
+
+    println!("Result: {result}");
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>For Loops</h2>
+    <div class="horizontal-container">
+
+        <ul>
+            <li>While loop pattern arise so frequently</li>
+            <li>Most languages have a <code>for</code> loop</li>
+            <li><code>for</code> is an <i>abstraction</i> upon <code>while</code></li>
+        </ul>
+        <pre class="move-up-1"><code class="language-c" data-line-numbers="">int main() {
+    for (int i = 1; i <= 5; i++) {
+        printf("%d\n", i);
+    }
+    
+    return 0;
+}</code></pre>
+    </div>
+</section>
+
+<section>
+    <h2>Rust For</h2>
+    <ul>
+        <li>Rust has a <code>for</code> keyword</li>
+        <li>(likely already used it)</li>
+        <li>Unpacks data from anything that implements that <code>IntoIterable</code> trait</li>
+        <li>Repeatedly executes block until complete</li>
+        <li><code>for item in collection {...}</code></li>
+        <li>Almost Pythonic</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Rust For</h2>
+    <ul>
+        <li>This supports iterating over common collections</li>
+        <li>And ranges with <code>..</code></li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">let names = vec!["Alice", "Bob", "Charlie"];
+
+// borrow names for the iterator
+for name in &names {
+    println!("{}", name);
+}
+
+for i in 10..1{
+    println!("{i}");
+}
+    </code></pre>
+</section>
+
+<section>
+    <h2>Iterables</h2>
+    <ul>
+        <li>All of those types implement <code>IntoIterable</code></li>
+        <li>The concept of an <code>Iterable</code> itself is an abstraction</li>
+        <li>Definitely different from a <code>for</code> loop in C or Java</li>
+        <li>So how do these work under the hood?</li>
+        <li class="fragment">Monads!</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Monads</h2>
+    <ul>
+        <li>Functional Programming Design Pattern</li>
+        <li>(Really they come from formal category theory)</li>
+        <li>"Monoid in the category of endofunctors" - 🤓</li>
+        <li>Many Rust types follow this pattern</li>
+        <li>Including iterators</li>
+        <li>Let's dive in first, then re-examine iterators</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Monads</h2>
+    <ul>
+        <li>Given a type, a monad is a (usually generic) wrapper type</li>
+        <li>Provides operations on the monad wrapper</li>
+        <li>Operations should return monadic wrapper</li>
+        <li>Provide a way to free the type from the wrapper</li>
+        <li>(at least from a SWE perspective)</li>
+    </ul>
+</section>
+
+<section>
+    <h2></h2>
+    <ul>
+        <li>Box data, change it, un-box it</li>
+        <li>"Wrapping data in additional context"</li>
+        <li>A map function returns an array, but with the context changed</li>
+    </ul>
+    <pre class="move-up-2"><code class="language-js" data-line-numbers="">// a formal monad only needs a function for this
+const boxing_fn = x => [x];
+const unboxing_fn = x => x[0];
+
+const data = 2;
+
+// using an array as a wrapper monad
+let monad = boxing_fn(data) // into array
+    .map(x => x + 1) // returns arr
+    .map(x => x * 3) // returns arr
+    .map(x => x / 2) // returns arr
+
+const result = unboxing_fn(monad); // returns value
+console.log(result);
+</code></pre>
+</section>
+
+<section>
+    <h2>Monads</h2>
+    <ul>
+        <li>Typically transformations are pure function</li>
+        <li>Formal definitions of monads require a little more than that</li>
+        <li>(need a special function called <code>flatmap</code> to avoided nested monads)</li>
+        <li>This pattern shows up <i>everywhere</i> in Rust types</li>
+        <li><code>for</code> is an abstraction over this pattern</li>
+        <li>Let's see that:</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Monadic Iterators</h2>
+    <ul>
+        <li><code>iter</code> converts our data into a monad</li>
+        <li><code>collect</code> converts it back into our data</li>
+        <li>HOF and type annotation are typically needed</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">let list = vec![1, 2, 3, 4, 5];   
+// for would require these same traits*
+let new_list: Vec<i32> = list.iter()
+    .map(|i| i * 3)
+    .map(|i| i + 1)
+    .map(|i| i / 2)
+    .collect();
+
+println!("{:?}", new_list);</code></pre>
+</section>
+
+<section>
+    <h2>Option Monad</h2>
+    <ul>
+        <li><code>Some</code> wraps a value, <code>and_then</code> chains fallible operations</li>
+        <li>Avoids nested <code>Option&lt;Option&lt;T>></code></li>
+    </ul>
+    <pre class="move-up-2"><code class="language-rust" data-line-numbers="-1|2-4|6-9|-1">fn main() {
+    let input: Option&lt;&str> = Some("42");
+
+    let doubled = input
+        .map(|s| s.trim()) // Option&lt;&str>
+        // parse as i32 via generic
+        .and_then(|s| s.parse::&lt;i32>().ok()) 
+        // flattened Option&lt;i32>
+        .map(|n| n * 2); // Option&lt;i32>
+
+    println!("{}", doubled.unwrap_or(0)); // unbox data 
+}</code></pre>
+</section>
+
+<section>
+    <h2>Summary</h2>
+    <ul>
+        <li>Iterators over time have abstracted on one another</li>
+        <li><code>goto</code>-> <code>while</code>-><code>for</code></li>
+        <li>Modern languages typically have a special type for iteration</li>
+        <li>Often loosely implemented with the monad design pattern</li>
+    </ul>
+</section>
+
+<section>
+    <h1>Questions</h1>
+</section>

@@ -1,0 +1,13 @@
+{
+  "title": "CS-3180-29-Iterators-Monads",
+  "author": "ReeseHatfield",
+  "tags": [
+    "ComputerScience",
+    "Engineering",
+    "WSU-CS-3180"
+  ],
+  "last_updated": "2026-11-30T00:09:37.273206884Z",
+  "color": "#0000FF",
+  "description": "A tour of how different languages have abstracted upon iteration",
+  "license": "Apache-2.0"
+}

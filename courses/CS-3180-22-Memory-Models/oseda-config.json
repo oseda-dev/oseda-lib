@@ -1,0 +1,13 @@
+{
+  "title": "CS-3180-22-Memory-Models",
+  "author": "ReeseHatfield",
+  "tags": [
+    "ComputerScience",
+    "Engineering",
+    "WSU-CS-3180"
+  ],
+  "last_updated": "2026-11-30T00:08:48.249879930Z",
+  "color": "#0000FF",
+  "description": "A introduction to types of memory, memory layouts, and the differences between manual and garage collected languages.",
+  "license": "Apache-2.0"
+}

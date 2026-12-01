@@ -1,0 +1,13 @@
+{
+  "title": "CS-3180-19-Metaprogramming-Decorators",
+  "author": "ReeseHatfield",
+  "tags": [
+    "ComputerScience",
+    "Engineering",
+    "WSU-CS-3180"
+  ],
+  "last_updated": "2026-11-30T00:08:28.994843387Z",
+  "color": "#0000FF",
+  "description": "A discussion of metaprogramming and reflection across different programming languages",
+  "license": "Apache-2.0"
+}

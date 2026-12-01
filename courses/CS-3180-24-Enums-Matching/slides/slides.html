@@ -1,0 +1,411 @@
+<section>
+    <h1>Enums and Matching</h1>
+    <h2>CS-3180</h2>
+</section>
+
+<section>
+    <h2>Types</h2>
+    <ul>
+        <li>Rust has an incredibly rich type system</li>
+        <li>The most of any language, I've ever used</li>
+        <li>We've talked about simple types</li>
+        <li>And how their ownership is enforced via the <i>borrow-checker</i></li>
+        <li>We'll explore how to make custom types</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Enums</h2>
+    <ul>
+        <li><i>Enumerations</i>: language feature that represent a set of fixed values</li>
+        <li>Generally, compilers have the ability to "see" all of the values</li>
+        <li>We'll call these different values <i>variants</i></li>
+        <li>Come in different favors</li>
+        <li>We'll look at C -> Java -> Rust</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Simple Enums</h2>
+    <div class="horizontal-container">
+        <ul>
+            <li>C-style enums are as simple as they come</li>
+            <li>Alias for integers types</li>
+            <li>Finite-set of values</li>
+        </ul>
+        <pre class="move-up-2"><code class="language-c" data-line-numbers=""> // start at 0, count up
+typedef enum {
+    CLUBS,    // = 0
+    DIAMONDS, // = 1
+    HEARTS,   // ...
+    SPADES
+} CardSuit;</code></pre>
+    </div>
+    <pre class="move-up-1"><code class="language-c" data-line-numbers="">CardSuit mySuit = HEARTS; // int mySuit = 2
+CardSuit otherSuit = CLUBS; // int otherSuit = 0;
+
+if (mySuit == HEARTS) {
+    printf("You drew Hearts!\n");
+}</code></pre>
+</section>
+
+<section>
+    <h2>Why does this help?</h2>
+    <ul>
+        <li>Consider the alternatives:</li>
+        <li>Just use integers -> Impacts readability</li>
+        <li>Four booleans? -> State becomes hard to manage</li>
+        <li>Additional slice of type-safety</li>
+        <li>Encode state as a type instead</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Type-System Alignment</h2>
+    <ul>
+        <li>C is a very <i>weakly</i> typed language</li>
+        <li>Based on what we know (basically everything is just a int)</li>
+        <li>Logical implementation for C</li>
+        <li>Enums usually built to fit the existing type ecosystem</li>
+        <li>(Often a product of them being added later)</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Java Enums</h2>
+    <ul>
+        <li>Enums are often thought of as typed-strings</li>
+        <li>Consider how Java handles Enums</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-java" data-line-numbers="">public enum Day {
+    SUNDAY, MONDAY, TUESDAY, WEDNESDAY,
+    THURSDAY, FRIDAY, SATURDAY
+}
+</code></pre>
+<pre class="move-up-1"><code class="language-java" data-line-numbers="">Day today = Day.FRIDAY;
+Day tmr = Day.SATURDAY;
+if (today == Day.FRIDAY) { 
+    System.out.println("It's Friday!"); 
+}</code></pre>
+</section>
+
+<section>
+    <h2>Java Enums Alignment</h2>
+    <ul>
+        <li>To fit within the ecosystem, they compile into special classes</li>
+        <li>Gives you methods like <code>ordinal()</code>,<code>values()</code>, <code>name()</code></li>
+        <li>Beyond that, they <i>are</i> classes</li>
+        <li>Meaning you can add any class-like behavior to them</li>
+        <li>Enables really rich types</li>
+        <li>Let's see that:</li>
+    </ul>
+</section>
+
+<style>
+  .full-width pre {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .full-width pre code {
+    max-height: none !important;
+  }
+</style>
+
+<section>
+    <h2>Enums as Classes</h2>
+    <pre class="move-up-1 full-width"><code class="language-java" data-line-numbers="-1|1-4|6-15|18-25|-1">enum Connection {
+    DISCONNECTED,
+    CONNECTING,
+    CONNECTED;
+
+    public boolean isReady() {
+        return this == CONNECTED;
+    }
+
+    @Override
+    public String toString(){
+        return "ConnectionType: " + name();
+    }
+}
+
+public class Driver {
+    public static void main(String[] args) {
+        Connection c = Connection.DISCONNECTED;
+        c = Connection.CONNECTING;
+
+        if(!c.isReady()){
+            c = Connection.CONNECTED;
+        }
+
+        System.out.println(c);
+    }
+}</code></pre>
+</section>
+
+<section>
+    <h2>Rust Enums</h2>
+    <div class="horizontal-container">
+
+        <ul>
+            <li>Same concept as before</li>
+            <li>Define with <code>enum</code> keyword</li>
+        </ul>
+        <pre class="move-up-2"><code class="language-rust" data-line-numbers="">enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter
+}</code></pre>
+    </div>
+    <pre class="move-up-2"><code class="language-rust" data-line-numbers="">fn main() {
+    let c1: Coin = Coin::Penny;
+    let c2: Coin = Coin::Dime;
+    // Rust's list type is Vec
+    // use vec![...] macro to create a vector of values
+    let change: Vec&lt;Coin> = vec![
+        c1,
+        c2
+    ];
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Enums as Types</h2>
+    <ul>
+        <li>We can pass these into functions</li>
+        <li>But ownership rules apply</li>
+    </ul>
+    <pre class="move-up-2"><code class="language-rust" data-line-numbers="">fn trade(coin: Coin) -> Coin {
+    println!("You gave me a coin");
+
+    // this is a bad trade
+    Coin::Penny
+}
+
+fn main() {
+    let c1: Coin = Coin::Quarter;
+
+    let new_coin = trade(c1);
+    // c1 is no longer valid    
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Aside: Derive Debug</h2>
+    <ul>
+        <li>Unable to print enums by default</li>
+        <li>Need to add <code>#[derive(Debug)]</code> trait</li>
+        <li>Print with <code>{:?}</code></li>
+        <li class="fragment">Details later, but this actually a type of <i>Reflection</i></li>
+    </ul>
+
+    <div class="horizontal-container">
+<pre class="move-up-1"><code class="language-rust" data-line-numbers="">#[derive(Debug)]
+enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter
+}
+</code></pre>
+<pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn trade(coin: Coin) -> Coin {
+    // need to use {:?} for debug printing
+    println!("You gave me a {:?}", coin);
+
+    // this is a bad trade
+    Coin::Penny
+}</code></pre>
+    </div>
+</section>
+
+<section>
+    <h2>Aside: Derive PartialEq</h2>
+
+    <div class="horizontal-container">
+
+        <ul>
+            <li>You'll likely also want <code>#[derive(PartialEq)]</code></li>
+            <li>Allows use of <code>==</code></li>
+        </ul>
+        <pre class="move-up-1"><code class="language-rust" data-line-numbers="">#[derive(Debug, PartialEq)]
+enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter
+}
+</code></pre>
+    </div>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn main() {
+    let c1 = Coin::Dime;
+
+    if c1 == Coin::Dime {
+        println!("You have 10 cents!");
+    }
+}
+</code></pre>
+
+</section>
+
+<section>
+    <h2>Pattern Matching</h2>
+    <ul>
+        <li>Fancy form of conditionals</li>
+        <li>Usually evaluate to a type</li>
+        <li>Work like a switch case</li>
+        <li>Evaluate structure <i>and</i> values</li>
+        <li>Many languages have a similar feature</li>
+        <li>But we'll focus on Rust for now</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Match</h2>
+    <ul>
+        <li><code>match</code> keyword and <code>=></code></li>
+        <li>Rust's <code>match</code> is <i>exhaustive</i> handle every case</li>
+        <li>Expression -> Evaluates to a value</li>
+        <li>Comma separate options, can use {}s for blocks</li>
+    </ul>
+    <pre class="move-up-2"><code class="language-rust" data-line-numbers="">let boolean = false;
+let binary = match boolean {
+    false => 0,
+    true => {
+        println!("Matched one!");
+        1
+    }
+};  </code></pre>
+</section>
+
+
+<section>
+    <h2>Rich Matching</h2>
+    <ul>
+        <li><code>|</code> for logical OR</li>
+        <li><code>..</code> for range</li>
+        <li><code>_</code> for default</li>
+    </ul>
+    <pre class="move-up-2"><code class="language-rust" data-line-numbers="">let number = 13;
+    
+println!("Tell me about {}", number);
+match number {
+    1 => println!("One!"),
+    2 | 3 | 5 | 7 | 11 => println!("This is a prime"),
+    13..=19 => println!("Teenage"),
+    _ => println!("Ain't special"),
+}</code></pre>
+</section>
+
+
+<section>
+    <h2>Matching Enums</h2>
+    <ul>
+        <li>You can <code>match</code> on enum variants</li>
+        <li>(More common than using <code>==</code>)</li>
+    </ul>
+    <pre class="move-up-2"><code class="language-rust" data-line-numbers="">fn get_value(coin: &Coin) -> i32 {
+    match coin {
+        Coin::Penny => 1,
+        Coin::Nickel => 5,
+        Coin::Dime => 10,
+        Coin::Quarter => 25 
+    }
+}
+
+fn main() {
+    let c1: Coin = Coin::Quarter;
+    println!("{}", get_value(&c1));
+}</code></pre>
+</section>
+
+<section>
+    <h2>Inner Values</h2>
+    <ul>
+        <li>Variants can also hold data (of whatever type)</li>
+        <li>(Retrieving this data is trickier, details later)</li>
+    </ul>
+    <pre class="move-up-2"><code class="language-rust" data-line-numbers="">#[derive(Debug)]
+enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter(String) // state of quarter
+}
+
+fn main() {
+    let c1= Coin::Quarter(
+        String::from("Ohio")
+    );
+    let c2 = Coin::Penny;
+}</code></pre>
+</section>
+
+<section>
+    <h2>Enum Composition</h2>
+    <div class="horizontal-container">
+
+        <ul>
+            <li>Better use, use another enum!</li>
+        </ul>
+    </div>
+<pre class="move-up-1"><code class="language-rust" data-line-numbers="-1|1-6|8-14|16-22|-1">enum State {
+    Alabama,
+    Alaska,
+    // ...
+    Wyoming
+}
+// all sub enums must also derive debug
+#[derive(Debug)]
+enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter(State)
+}
+
+fn main() {
+    let c1 = Coin::Quarter(
+        State::Wyoming
+    );
+
+    println!("{:?}", c1);
+}</code></pre>
+</section>
+
+<section>
+    <h2>Matching with composition</h2>
+    <ul>
+        <li>"Un-pack" by <i>destructuring</i></li>
+        <li>(data) is a binding to the value, within the scope</li>
+    </ul>
+        <pre class="move-up-1"><code class="language-rust" data-line-numbers="-1|6-11|-1">let information = match c1 {
+    Coin::Penny | Coin::Nickel => {
+        "Worthless!"
+    },
+    Coin::Dime => "Mostly worthless",
+    Coin::Quarter(state) => {
+        match state {
+            State::Ohio => "Priceless",
+            _ => "Worthless"
+        }
+    },
+};
+</code></pre>
+</section>
+
+<section>
+    <h2>Matching Philosophy</h2>
+    <ul>
+        <li>Crazy powerful language feature</li>
+        <li>Philosophy of Rust ensures you have always handled every case</li>
+        <li>Many implementations are non-exhaustive (Java, Python)</li>
+        <li>"Don't produce a binary, unless the code is <i>provably</i> valid"</li>
+        <li>Prevents a large amount of bugs at compile-time</li>
+    </ul>
+</section>
+
+<section>
+    <h1>Questions?</h1>
+</section>

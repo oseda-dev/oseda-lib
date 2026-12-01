@@ -1,0 +1,269 @@
+<section>
+    <h1>Metaprograms + Decorators</h1>
+    <h2>CS-3180</h2>
+</section>
+
+<section>
+    <h2>Metaprogramming</h2>
+    <ul>
+        <li><i>Metaprogramming:</i> programs that treat other programs as data</li>
+        <li>Macros: Transform source code at compile time</li>
+        <li>Homoiconicity: Code and data share the same representation</li>
+        <li>Allows for metaprogramming</li>
+        <li>Many other types!</li>
+        <li>Focus on decorators today</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Decorators</h2>
+    <ul>
+        <li>Decorators transform functions via <code>@</code></li>
+        <li>(Java calls these 'annotations', but lacks first class support like Python)</li>
+        <li>"Decorate" a function, modifying its behavior</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-python" data-line-numbers="">@decorator_name
+def my_function(a, b):
+    print(f"a={a}, b={b}")
+    return a + b</code></pre>
+</section>
+
+<section>
+    <h2>Decorator Implementation</h2>
+    <ul>
+        <li>We're are just extending the behavior of the function</li>
+        <li>If we were to implement decorators, what information would we need?</li>
+        <li class="fragment">1. We need to know the original function</li>
+        <li class="fragment">2. We need to know what modified function was</li>
+        <li class="fragment">This feels like a higher order function</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Decorator Implementation</h2>
+    <ul>
+        <li>Let's derive <code>with_logging</code></li>
+        <li>Outer function becomes the name of the decorator</li>
+        <li>Must accept an instance of a function</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-python" data-line-numbers="">def with_logging(func):
+   ...
+   pass
+
+
+@with_logging
+def greet():
+    print("Hello world!")</code></pre>
+</section>
+
+<section>
+    <h2>Decorator Implementation</h2>
+    <ul>
+        <li>We want <code>with_logging</code> to return a function</li>
+        <li>This is the function that will get called <i>instead</i> of what was actually called</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-python" data-line-numbers="">def with_logging(func):
+    def wrapper():
+        pass
+    
+    return wrapper
+
+@with_logging
+def greet():
+    print("Hello world!")
+
+# calls wrapper() instead of greet()
+greet()</code></pre>
+</section>
+
+<section>
+    <h2>Decorator Implementation</h2>
+    <div class="horizontal-container">
+        <ul>        
+            <li>We probably want our wrapper to call <code>func</code></li>
+            <li>But we can add additional behavior</li>
+        </ul>
+
+        <pre class="move-up-2"><code class="language-python" data-line-numbers="">def with_logging(func):
+    def wrapper():
+        print("Begin code execution")
+        func()
+        print("End code execution")
+    
+    return wrapper
+
+@with_logging
+def greet():
+    print("Hello world!")
+
+# calls wrapper() instead of greet()
+greet()</code></pre>
+    </div>
+</section>
+
+<section>
+    <h2>Decorator Arguments</h2>
+    <ul>
+        <li><code>greet</code> takes no parameters</li>
+        <li>How could we fix this?</li>
+        <li>Well, we could just copy the arguments of the function, into the decorator</li>
+        <li>But that would limit our decorator to only being usable to that specific function</li>
+        <li>Lisp didn't have this problem (<code>&body</code> + homoiconicity solved this)</li>
+        <li>Let's see how Python handles this</li>
+    </ul>
+</section>
+
+<section>
+    <h2>*args</h2>
+    <ul>
+        <li>Allows a function to have a variable number of arguments</li>
+        <li>Wraps the data in a tuple (Basically an immutable list)</li>
+    </ul>
+    <pre class="move-up-2"><code class="language-python" data-line-numbers="">def add(*args):
+    sum = 0
+    for value in args:
+        sum += value
+
+    return sum
+
+print(add(1, 2, 3))
+print(add(1, 2, 3, 4, 5))</code></pre>
+</section>
+
+
+<section>
+    <h2>**kwargs</h2>
+    <ul>
+        <li>Allows you to pass keyword arguments via <code>=</code></li>
+        <li>Wraps the data as a dictionary (map)</li>
+        <li>Can mix this with <code>*args</code> if needed</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-python" data-line-numbers="">def display_profile(**kwargs):
+    for key, value in kwargs.items():
+        print(f"{key}: {value}")
+
+display_profile(
+    username="Reese Hatfield", 
+    email="reese.hatfield@wright.edu", 
+    uid="0101010101"
+)
+</code></pre>
+</section>
+
+<section>
+    <h2>Decorator Arguments</h2>
+    <ul>
+        <li>If we wanted to make our decorators truly reusable</li>
+        <li>We need to ensure that it works</li>
+        <li>Regardless of what arguments are passed</li>
+        <li>Add <code>*args</code> and <code>**kwargs</code></li>
+        <li>Allow for any number of arguments and any number of keyword arguments</li>
+    </ul>
+</section>
+<!-- factorial example -->
+
+<section>
+    <h2>Decorator Arguments</h2>
+    <div class="horizontal-container">
+        
+        <ul>
+            <li>Wrapper should accept and pass to <code>func</code></li>
+            <li>May also want to capture the return value</li>
+        </ul>
+        <pre class="move-up-1"><code class="language-python" data-line-numbers="">def with_logging(func):
+    def wrapper(*args, **kwargs):
+        print("Begin code execution")
+        res = func(*args, **kwargs)
+        print("End code execution")
+        return res
+    
+    return wrapper
+
+@with_logging
+def add(a, b):
+    return a + b
+
+value = add(5, 6)
+print(value)</code></pre>
+    </div>
+</section>
+
+<section>
+    <h2>Decorator Uses</h2>
+    <ul>
+        <li>Logging is cool and all</li>
+        <li>But decorators can be useful beyond simple logging</li>
+        <li>Take a fibonacci function</li>
+        <li>Write out what actually gets called</li>
+        <li><i>Memoization</i>: a programming optimization to cache already computer return values (of a pure function)</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Memoization Decorator</h2>
+    <ul>
+        <li>This code will slow to a crawl</li>
+        <li>Think about how many times <code>fibonacci(3)</code> is <i>actually computed</i></li>
+        <li>Let's store it and look it up, instead of computing it, via a decorator</li>
+    </ul>
+    <pre class="move-up-2"><code class="language-python" data-line-numbers="">def fibonacci(value):
+    if value <= 1:
+        return 1
+
+    return fibonacci(value - 1) + fibonacci(value - 2)
+
+for i in range(120):
+    print(fibonacci(i))</code></pre>
+</section>
+
+<section>
+    <h2>Memoization Decorator</h2>
+    <ul>
+        <li>(I'm omitting <code>*args</code> + <code>**kwargs</code> here)</li>
+    </ul>
+
+    <pre class="move-up-2"><code class="language-python" data-line-numbers="">cache = {}
+
+def memoizer(func):
+    global cache
+
+    def memoized_fn(value):
+        try:
+            result = cache[value]
+        except KeyError:
+            result = func(value)
+            cache[value] = result
+
+        return result 
+
+    return memoized_fn</code></pre>
+</section>
+
+<section>
+    <h2>Decorators</h2>
+    <ul>
+        <li>Decorators allow modification to functions via HOF</li>
+        <li>Memoization or logging are not the only use of these</li>
+        <li>Python also has many OOP decorators like:</li>
+        <li><code>@staticmethod</code>: Makes a method a static method</li>
+        <li><code>@classmethod</code>: Makes a method an instance method</li>
+        <li><code>@property</code>: Turn methods into getters</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Java Annotations</h2>
+    <ul>
+        <li>Likely familiar with a similar looking pattern in Java</li>
+        <li>Java builds most of these in (<code>@Override</code>, <code>@FunctionalInterface</code></li>
+        <li>They are <i>fundamentally different</i> things</li>
+        <li>Libraries like Lombok allow for similar behavior via <code>@Getter</code>+<code>@Setter</code></li>
+    </ul>
+    <pre class="move-up-1"><code class="language-java" data-line-numbers="">@Override
+public String toString(){
+    return "I am John Smith";
+}</code></pre>
+</section>
+<section>
+    <h1>Questions?</h1>
+</section>

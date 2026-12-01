@@ -1,0 +1,289 @@
+<section>
+    <h1>DSLs and Esolangs</h1>
+    <h2>CS-3180</h2>
+</section>
+
+<section>
+    <h2>Languages</h2>
+    <ul>
+        <li>We have covered a lot of different languages</li>
+        <li>Studied the <i>properties</i> of each</li>
+        <li>Put them into categories</li>
+        <li>Paradigm, Type-System, Execution, etc</li>
+        <li>We'll discuss high-level categorization today</li>
+        <li>Take a brief look at some fun examples</li>
+        <li>(I am not an expert in any of these)</li>
+    </ul>
+</section>
+
+<!-- GPLs -->
+<!-- DSLs (very commonly implemented in Lisp/Rust for their macros) --> 
+<!-- scratch -->
+<!-- Type-setting languages -->
+<!-- typst latex, html -->
+<!-- database languages -->
+<!-- make! -->
+<!-- Esolangs -->
+<!-- codegolfing + golfscript -->
+
+<!-- end of lambda calculus? -->
+<section>
+    <h2>What is a programming language?</h2>
+    <div class="horizontal-container">
+        <ul>
+            <li>Test our limits today</li>
+            <li class="fragment">Google definition: </li> 
+        </ul>
+        <div class="fragment">
+            "A formal, structured set of instructions used to communicate with a computer and direct its behavior"
+        </div>
+    </div>
+</section>
+
+<section>
+    <h2>General Purpose Languages</h2>
+    <ul>
+        <li>We have a good idea of what a language is</li>
+        <li>Typically, we think of things like Java, C++, Python, etc</li>
+        <li>Used frequently for a wide range of applications</li>
+        <li>Call these <i>General Purpose Programming Languages</i></li>
+    </ul>
+</section>
+
+<section>
+    <h2>Domain-Specific Languages</h2>
+    <ul>
+        <li>Not all languages are general purpose</li>
+        <li>Many are built to solve smaller, domain specific problems</li>
+        <li>Take HTML for example</li>
+    </ul>
+    <pre class="move-up-2"><code class="language-html">&lt;!DOCTYPE html>
+&lt;html lang="en">
+    &lt;body>
+        &lt;h1>Hello, World!&lt;/h1>
+    &lt;/body>
+&lt;/html>
+</code></pre>
+</section>
+
+<section>
+    <h2>Domain-Specific Languages</h2>
+    <ul>
+        <li>A <i>Domain-Specific Language</i> is one built to serve a specialized role</li>
+        <li>You can't do <i>everything</i> in HTML</li>
+        <li>CSS also extends to this DSL label</li>
+        <li>JS maybe originally, but server runtimes complicate things</li>
+    </ul>
+</section>
+
+<section>
+    <h2>SQL</h2>
+    <div class="horizontal-container">
+        <ul>
+            <li>Retrieve information from databases</li>
+            <li>Or add and update data</li>
+            <li>Define conditionals via keywords and attributes</li>
+        </ul>
+        <pre><code class="language-sql">SELECT product_name, price
+FROM products
+ORDER BY price DESC
+LIMIT 5;</code></pre>
+    </div>
+</section>
+
+<section>
+    <h2>Makefile</h2>
+    <ul>
+        <li>The language within a Makefile</li>
+    </ul>
+    <div class="horizontal-container">
+
+        <ul>
+            <li>Define how to execute arbitrary programs via the shell</li>
+        </ul>
+        <pre class="move-up-2"><code class="language-make">CC = gcc
+CFLAGS = -Wall -g
+# defines how to build your entire application
+# (typically) used for C, but not strictly
+app: main.o utils.o
+	$(CC) $(CFLAGS) -o app main.o utils.o
+
+main.o: main.c
+	$(CC) $(CFLAGS) -c main.c
+
+utils.o: utils.c
+	$(CC) $(CFLAGS) -c utils.c
+
+clean:
+	rm -f app *.o
+</code></pre>
+    </div>
+</section>
+
+<section>
+    <h2>Type-Setting Languages</h2>
+    <ul>
+        <li>Generally compile into a PDF</li>
+        <li>LaTeX and Typst :)</li>
+        <li>Strong, academic default style</li>
+    </ul>
+    <div class="horizontal-container move-up-1">
+        <img src="latex-code.png" width="425">
+        <img src="latex-output.png" width="425">
+    </div>
+</section>
+
+<section>
+    <h2>Type-Setting Languages</h2>
+    <ul>
+        <li>LaTeX is actually entire <i>macro</i> based</li>
+        <li>Functions don't really exist, they just generate specific LaTeX</li>
+        <li><i>Typst</i> is a more modern alternative</li>
+        <li>I am a Typst Evangelist</li>
+        <li>All your exams/labs are in Typst (let's see)</li>
+    </ul>
+</section>
+
+<section>
+    <h2>DSL Variety</h2>
+    <ul>
+        <li>DSL are a broad term that extend to many domains</li>
+        <li>All of varying usage</li>
+        <li>Many are <i>Turing Complete</i>, so they could technically be used generally</li>
+        <li>"If you can simulate a Turing Machine, you can simulate anything computable"</li>
+        <li>Lines are very blurred here</li>
+        <li>You could write your whole program in Makefile</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Turing Completeness</h2>
+    <ul>
+        <li>Any thing that can be ingested by a computer</li>
+        <li>To produced output</li>
+        <li>That <i>is</i> Turing Complete</li>
+        <li>Is kind of like a programming language?</li>
+        <li>Anyone can use this definition to make a language</li>
+        <li>Great Power, Great Responsibility</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Eso Langs</h2>
+    <ul>
+        <li>Anyone can make a (turing complete) language</li>
+        <li>No matter how niche its application or format</li>
+        <li><i>Esoteric Programming Languages</i> fit into this category</li>
+        <li>Not typically used, but useful for experimentation, art, or fun</li>
+        <li>Few canonical examples</li>
+    </ul>
+</section>
+
+<section>
+    <h2>BrainFuck</h2>
+    <ul>
+        <li>"What languages needs the smallest possible compiler?"</li>
+        <li>Created in 1993 to be as minimalist as possible</li>
+        <li>Only 8 total instructions</li>
+        <li>Meant to simulate a Turing Machine</li>
+    </ul>
+    <div class="horizontal-container move-up-2">
+        <div>
+            <pre>https://en.wikipedia.org/wiki/Brainfuck</pre>
+            <pre>https://github.com/Sheepheerd/go-fck</pre>
+        </div>
+        <img src="bf.png" width="200">
+    </div>
+</section>
+
+<section>
+    <h2>Shakespeare Language</h2>
+    <ul>
+        <li>Source code meant to mimic a shakespearean play</li>
+        <li>Character names correspond to Stacks</li>
+        <li>Ask questions for conditionals</li>
+        <li>Acts define GOTOs</li>
+    </ul>
+    <pre class="move-up-1">https://en.wikipedia.org/wiki/Shakespeare_Programming_Language</pre>
+    <pre class="move-up-1">https://www.youtube.com/watch?v=-e8oBF4IrgU</pre>
+</section>
+
+<section>
+    <h2>Piet</h2>
+    <div class="horizontal-container">
+    <ul>
+        <li>Named after "Piet Mondrian"</li>
+        <li>Source code is meant to look like abstract art</li>
+        <li>Colors convey meaning, by hue and brightness</li>
+        <li>Manipulates two pointers to change operations</li>
+    </ul>
+    <img src="piet.png" width="300">
+
+    </div>
+    <pre>https://esolangs.org/wiki/Piet</pre>
+</section>
+    
+<section>
+    <h2>Holy-C</h2>
+    <div class="horizontal-container">
+        <ul>
+            <li>Written for a custom "divine" operating system TempleOS</li>
+            <li>Famously created programmer Terry Davis</li>
+            <li>Lot of intriguing history to this language</li>
+            <li>But none I can divorce from its creator</li>
+        </ul>
+        <img src="templeOS.png" width="300">
+    </div>
+    <pre class="move-up-1">https://en.wikipedia.org/wiki/TempleOS</pre>
+</section>
+
+<section>
+    <h2>Golfing</h2>
+    <div class="horizontal-container">
+
+        <ul>
+            <li>Esolangs are often used for <i>Code Golfing</i></li>
+            <li>Solving a problem in the fewest LOC as possible</li>
+            <li>Recreation programming activity</li>
+            <li>Golf Script is commonly used for this</li>
+        </ul>
+        <div style="width: 200px; height: 200px; position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <div style="width: 200px; height: 200px; border: 2px dashed #bd93f9; border-radius: 50%; animation: pulse 4s infinite ease-in-out; position: absolute; box-sizing: border-box;"></div>
+            <div style="width: 150px; height: 150px; background: radial-gradient(circle, rgba(189, 147, 249, 0.4) 0%, transparent 70%); border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; z-index: 1;">
+                <svg viewBox="0 0 100 100" style="width: 100px; height: 100px; overflow: visible;">
+                    <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-size="80" fill="white">⛳</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+    <pre class="move-up-1">[296,{3/)}%-1%["No more"]+[" bottles":b]294*
+    [b-1<]2*+[b]+[" of beer on the wall\n".8<"
+    \nTake one down, pass it around\n"+1$n+]99*]zip</pre>
+</section>
+
+
+<section>
+    <h2>Quines</h2>
+    <ul>
+        <li>A quine is a program that generates itself when ran</li>
+        <li>"Self-Reproducing Program"</li>
+        <li>Often implemented via Esolangs in recreational programming</li>
+        <li><code>eval</code> makes these trivial</li>
+        <li>Crazy details on the Wikipedia</li>
+    </ul>
+    <pre>https://en.wikipedia.org/wiki/Quine_(computing)#</pre>
+</section>
+
+<section>
+    <h2>Summary</h2>
+    <ul>
+        <li>General Purpose Languages are used in a wide range of applications</li>
+        <li>Domain Specific Languages are narrow, but very specific</li>
+        <li>Esoteric Languages are mostly for fun, education, or art</li>
+        <li>Time permitting, the EsoLang wiki has a random page function</li>
+    </ul>
+</section>
+
+<section>
+    <h1>Questions?</h1>
+</section>

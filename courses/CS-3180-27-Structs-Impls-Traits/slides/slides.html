@@ -1,0 +1,344 @@
+
+
+<section>
+    <h1>Structs, Impls, Traits</h1>
+    <h2>CS-3180</h2>
+</section>
+
+<section>
+    <h2>Enums</h2>
+    <ul>
+        <li>We have talked about how we can organize data with <code>Enums</code></li>
+        <li>But organizing data is rarely as simple as "one-of-N" relationships</li>
+        <li>Enums are convenient for the <i>borrow checker</i> to investigate</li>
+        <li>Let's look at how we can group related data</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Structs</h2>
+    <div class="horizontal-container">
+        <ul>
+            <li>We can group related data with a C-style <code>struct</code></li>
+            <li><code>name: type</code> pairs</li>
+            <li>Your struct becomes a type, that <i>has</i> those properties</li>
+        </ul>
+        <pre class="move-up-2"><code class="language-rust" data-line-numbers="">struct User {
+    active: bool,
+    email: String,
+    sign_in_count: u64,
+}
+</code></pre>
+    </div>
+</section>
+
+<section>
+    <h2>Instantiation</h2>
+    <div class="horizontal-container">
+
+        <ul>
+            <li>Create data as that struct type</li>
+            <li><code>Name { key: value, ...}</code></li>
+        </ul>
+        <pre class="move-up-2"><code class="language-rust" data-line-numbers="">struct User {
+    active: bool,
+    email: String,
+    sign_in_count: u64,
+}</code></pre>
+    </div>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn main() {
+    let bob = User {
+        active: true,
+        email: String::from("coolguy1998@gmail.com"),
+        sign_in_count: 1
+    };
+
+    println!("Bob's email was: {}", bob.email)
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>Algebraic Data Types</h2>
+    <ul>
+        <li>As our data types get richer</li>
+        <li>How does the borrow checker keep up?</li>
+        <li>How does it guarantee you've matched on every case for <i>every</i> type (including structs)</li>
+        <li>Let's look at <code>Enums</code> and <code>Structs</code> by another name</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Sum Types</h2>
+    <div class="horizontal-container">
+        <ul>
+            <li>Consider <code>matching</code> this enum:</li>
+            <li>How many possible states could this be in?</li>
+            <li class="fragment">Borrow Checker only needs to validate 3 possible states</li>
+            <li class="fragment">Enum States = <i>Sum</i> of its variants</li>
+        </ul>
+        <pre class="move-up-3"><code class="language-rust" data-line-numbers="">enum Role {
+    Regular,
+    Moderator,
+    Administrator,
+}</code></pre>
+    </div>
+</section>
+
+<section>
+    <h2>Product Types</h2>
+    <div class="horizontal-container">
+        <ul>
+            <li>What about structs?</li>
+            <li>How many states could this struct be in?</li>
+            <li class="fragment">8 possible states</li>
+            <li class="fragment">Struct States = <i>product</i> of its properties states</li>
+        </ul>
+        <pre class="move-up-3"><code class="language-rust" data-line-numbers="">struct SimpleColor {
+    red: bool,
+    green: bool,
+    blue: bool,
+}
+</code></pre>
+    </div>
+</section>
+
+<section>
+    <h2>Algebraic Data Types</h2>
+    <ul>
+        <li>The ability to investigate possible states</li>
+        <li>Enables exhaustive pattern matching</li>
+        <li>Enables the borrow checker to work at the field level (partial moves)</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn update_profile(user: &mut User) {
+    let name_ref = &user.email; // immutable borrow
+    user.sign_in_count += 1;    // mutable access
+    println!("User: {}", name_ref);
+}</code></pre>
+</section>
+
+<section>
+    <h2>Type Behavior</h2>
+    <ul>
+        <li>We often want to add special behaviors to types</li>
+        <li>(Like how you add methods to classes in Java)</li>
+        <li>For this, we use the <code>impl</code> keyword</li>
+        <li>Separate from the struct itself, lies it's method implementations</li>
+        <li>Let's see that</li>
+    </ul>
+</section>
+
+<section>
+    <h2></h2>
+    <ul>
+        <li>Constructor is only a pattern in Rust (<code>new</code>)</li>
+        <li><code>Self</code> is a type alias for the current impl Block type</li>
+        <li>Use <code>Rectangle::new(...)</code></li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+impl Rectangle {
+
+    fn new(width: u32, height: u32) -> Self {
+        Rectangle { width, height }
+    }
+}
+
+fn main() {
+    let rect = Rectangle::new(50, 70);
+}
+</code></pre>
+</section>
+
+<section>
+    <ul class="move-up-1">            
+        <li>If we want a method to know about itself</li>
+        <li>We need to pass self, like we would in Python</li>
+        <li>Implicitly has type <code>Self</code></li>
+    </ul>
+    <pre class="move-up-2"><code class="language-rust" data-line-numbers="-1|6-16|12-15|18-24|-1">struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+impl Rectangle {
+
+    fn new(wid: u32, hgt: u32) -> Self {
+        Rectangle { width: wid, height: hgt }
+    }
+
+    // you will usually want to borrow self here
+    fn area(&self) -> u32 {
+        self.width * self.height
+    }
+}
+
+fn main() {
+    let rect = Rectangle::new(50, 70);
+
+    let area = rect.area();
+}
+</code></pre>
+</section>
+
+<section>
+    <h2>OOP</h2>
+    <ul>
+        <li><code>impl</code> blocks allow you to mimic OOP patterns</li>
+        <li>They actually also work for <code>enums</code></li>
+        <li>No concept of inheritance, nest data variants instead</li>
+        <li>Makes impossible states completely un-representable with ADTs</li>
+        <li class="fragment">If there is no inheritance, how can we get shared behavior?</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Traits</h2>
+    <ul>
+        <li>OOP languages handle this with interfaces</li>
+        <li>Rust calls shared method behavior <i>traits</i></li>
+        <li>Declare name and functions, without an implementation</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">trait Summary {
+    fn summarize(&self) -> String;
+}</code></pre>
+</section>
+
+<section>
+    <h2>Trait Implementations</h2>
+    <ul>
+        <li>We can define a trait implementation <i>for</i> a type with</li>
+        <li><code>impl Trait for Type</code></li>
+        <li>Within this <code>impl</code> block</li>
+        <li>Provide bodies for all functions defined in the trait</li>
+        <li>Let's see that</li>
+    </ul>
+</section>
+
+<section>
+    <ul>
+        <li>Define these for as many types as we want</li>
+    </ul>
+
+    <div class="horizontal-container">
+        <pre class="move-up-1"><code class="language-rust" data-line-numbers="">struct NewsArticle {
+    headline: String,
+    location: String,
+    author: String,
+    content: String,
+}
+
+impl Summary for NewsArticle {
+    fn summarize(&self) -> String {
+        // string format macro
+        format!("{}, by {} ({})", 
+        self.headline, 
+        self.author, 
+        self.location)
+    }
+}
+</code></pre>
+<pre class="move-up-1"><code class="language-rust" data-line-numbers="">struct SocialPost {
+    username: String,
+    content: String,
+    reply: bool,
+    repost: bool,
+}
+
+impl Summary for SocialPost {
+    fn summarize(&self) -> String {
+        format!("{}: {}", 
+        self.username, 
+        self.content)
+    }
+}</code></pre>
+</section>
+
+</div>
+
+<section>
+    <h2>Traits as Types</h2>
+    <ul>
+        <li>This is only useful because now they have a <i>shared</i> type</li>
+        <li>We can use that <code>Summary</code> type in a few ways</li>
+        <li>Interfaces usually don't have a known implementation until runtime</li>
+        <li>Typically rely on runtime dynamic dispatch</li>
+        <li class="fragment">But does it have to?</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Dynamic Dispatch</h2>
+    <ul>
+        <li>We saw a little before with <code>Box&lt;dyn Error></code></li>
+        <li>But you can opt-in to dynamic dispatch with the <code>dyn</code> keyword</li>
+        <li>This will resolve the implementation at run-time</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">fn log_data(record: &dyn Summary){
+    println!("Logged: {}", record.summarize());
+}</code></pre>
+</section>
+
+<section>
+    <h2>Dynamic Resolution</h2>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">let article = NewsArticle {
+    headline: "New Class!".into(),
+    location: "355".into(),
+    author: "Reese".into(),
+    content: "CS-3180".into(),
+};
+
+let post = SocialPost {
+    username: "BobIsCool".into(),
+    content: "Subscribe to bob".into(),
+    reply: false,
+    repost: false,
+};
+
+log_data(&article);
+log_data(&post);</code></pre>
+</section>
+
+<section>
+    <h2>ADTs and Traits</h2>
+    <ul>
+        <li>Dynamic dispatch is powerful, but expensive</li>
+        <li>VTables are used under the hood</li>
+        <li>There are actually some cases where Rust's ADT system can figure this out for you</li>
+        <li>"Zero-cost abstraction"</li>
+        <li>Let's see that:</li>
+    </ul>
+</section>
+
+<section>
+    <h2>impl Trait Type</h2>
+    <ul>
+        <li>If Rust can figure this out, you can use <code>impl Trait</code> as a type</li>
+        <li>(Actually shorthand for some generics, more on this later)</li>
+        <li>Only works when the compiler can infer the concrete type</li>
+    </ul>
+
+    <pre class="move-up-2"><code class="language-rust" data-line-numbers="">// FYI, this actually works a little 
+// differently when used as a return type
+fn log_data(record: &impl Summary){
+    println!("Logged: {}", record.summarize());
+}</code></pre>
+</section>
+
+<section>
+    <h2>Summary</h2>
+    <ul>
+        <li>Structs can group related data together</li>
+        <li>Enums and Structs make up Rust's ADT system</li>
+        <li>Enums and Structs are sum and product types respectively</li>
+        <li>Use traits for shared behavior</li>
+        <li>Combine with <code>dyn</code> and <code>impl</code></li>
+    </ul>
+</section>
+
+<section>
+    <h1>Questions?</h1>
+</section>

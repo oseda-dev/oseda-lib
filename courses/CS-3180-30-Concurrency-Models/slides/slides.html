@@ -1,0 +1,317 @@
+<section>
+    <h1>Concurrency Models</h1>
+    <h2>CS-3180</h2>
+</section>
+
+<section>
+    <h2>Concurrency</h2>
+    <ul>
+        <li>Scheduling multiple tasks at the same time</li>
+        <li>Distinct from true parallelism</li>
+        <li>Typically not associated with a language introduction</li>
+        <li>Most modern languages have a way to handle this</li>
+        <li>We will look at a few today</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Threads</h2>
+    <ul>
+        <li>Threads are a common way to handle this</li>
+        <li>"Thread" is a very loaded terms</li>
+        <li>Has different definitions, depending on your abstraction level</li>
+        <li>We will define a thread as a <i>sequence of code execution</i></li>
+    </ul>
+</section>
+
+<section>
+    <h2>Java Threads</h2>
+    <ul>
+        <li>Java maps this with OOP</li>
+        <li>Aligned with its type system</li>
+        <li>All concurrent code begins its execution in a <code>run</code> method</li>
+        <li>That comes from an interface <code>Runnable</code></li>
+        <li>Pass that implementation into a <code>Thread</code></li>
+    </ul>
+    <pre class="move-up-1"><code class="language-java" data-line-numbers="">public interface Runnable {
+    void run();
+}</code></pre>
+</section>
+
+<section>
+    <h2>Java Threads</h2>
+    <div class="horizontal-container">
+        <ul>
+            <li>Two ways to implement</li>
+            <li>1. Create a runnable (lambda?)</li>
+            <li>2. Extend thread</li>
+            <img width="600" src="Runnable2.png">
+        </ul>
+        <img width="300" src="Runnable1.png">
+    </div>
+</section>
+
+<section>
+    <!-- <h2>Java Threads</h2> -->
+    <ul>
+        <li><code>run</code> in background with <code>.start()</code></li>
+        <li>Block thread until complete via <code>.join()</code></li>
+    </ul>
+    <pre class="move-up-1"><code class="language-java" data-line-numbers="-1|1-8|10-17|-1"> Runnable task = () -> {
+    for (int i = 1; i <= 5; i++) {
+        System.out.println("Worker thread: " + i);
+        try {
+            Thread.sleep(500); 
+        } catch (InterruptedException e) {}
+    }
+};
+
+Thread worker = new Thread(task);
+
+worker.start();
+
+System.out.println("Main launched the thread");
+
+worker.join();
+System.out.println("Finished main");
+</code></pre>
+</section>
+
+<section>
+    <h2>Types of Java Threads</h2>
+    <ul>
+        <li>Call these <i>Platform Threads</i></li>
+        <li>Java will try its best to create a 1:1 mapping from Platform to OS threads</li>
+        <li>Java later introduced <i>Virtual Threads</i></li>
+        <li>Lightweight, distribute over a OS thread pool</li>
+    </ul>
+    <img class="move-up-1" src="PlatformVirtualThreads.png">
+</section>
+
+<section>
+    <h2>Synchronization</h2>
+    <ul>
+        <li>Work must be synchronized with <code>.join()</code></li>
+        <li>Convenience things such as <code>volatile</code> and <code>Atomic</code> variables</li>
+        <li>Call these to ensure work is done only when it is allowed to</li>
+        <li>Manage your <i>race conditions</i></li>
+        <li>Rust supports the same model</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Rust Threads</h2>
+    <ul>
+        <li>Call <code>std::thread::spawn(...)</code></li>
+        <li>Accepts a no-arg closure</li>
+        <li><code>|| {...}</code></li>
+        <li>Starts automatically</li>
+        <li><code>.join()</code> returns a <code>Result</code></li>
+        <li>Let's see that:</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Rust Threads</h2>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="-1|1-11|13-15|-1"> let handle = thread::spawn(|| {
+    
+    for i in 1..5 {
+        println!("Worker thread: {}", i);
+
+        thread::sleep(Duration::from_millis(500));
+    }
+
+    // task can eventually return a value
+    42
+});
+
+let value = handle.join().unwrap();
+
+println!("value was: {value}")</code></pre>
+</section>
+
+<section>
+    <h2>Go Concurrency</h2>
+    <ul>
+        <li>Golang makes this even easier</li>
+        <li>Instead of working over a generic closure like Rust</li>
+        <li>Introduces a keyword to execute a function in the background</li>
+        <li><code>go</code> keyword executes a function in the backgrounds</li>
+        <li>Let's see that:</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Go Concurrency</h2>
+    <ul>
+        <li>Go's model is much more complex</li>
+        <li>Can add functions to a <code>WaitGroup</code></li>
+        <li>Or pass data around using <code>Channels</code></li>
+    </ul>
+    <pre class="move-up-2"><code class="language-go" data-line-numbers="">func f(from string) {
+    for i := range 3 {
+        fmt.Println(from, ":", i)
+    }
+}
+
+func main() {
+    f("invoking synchronously")
+
+    go f("invoking as go-routine")
+}
+    </code></pre>
+</section>
+
+<section>
+    <h2>Concurrency as Syntax</h2>
+    <ul>
+        <li>Go has a relatively unique approach</li>
+        <li>Details of this are less important</li>
+        <li>Takeaway: you can do concurrency via <i>syntax</i></li>
+        <li>(assuming it's planed while the language is in development)</li>
+        <li>Not limited to <i>standard library</i></li>
+        <li>Let's see a more common approach</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Async/Await</h2>
+    <ul>
+        <li>Popularized in Javascript</li>
+        <li><code>Promise&lt;T></code> type</li>
+        <li>"This type will <i>eventually</i> return &lt;T>"</li>
+        <li>"But it might not have finished yet"</li>
+        <li>Typically wraps an <i>asynchronous</i> function</li>
+        <li><code>async</code> wraps a function in a <code>Promise</code></li>
+        <li><code>await</code> blocks execution of function call until complete</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Async/Await</h2>
+    <pre class="move-up-1"><code class="language-javascript" data-line-numbers="-1|1-3|6-15|17-19|-1">function wait(ms) {
+    // return a blocking promise
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function makeCoffee() {
+    console.log("Starting coffee machine");
+    
+    // block for two seconds
+    // don't block main, bc we are already 
+    // in an async context
+    await wait(2000);
+    
+    console.log("Coffee now is ready");
+}
+
+// execute in background
+makeCoffee();
+console.log("Checking phone while waiting for coffee");
+</code></pre>
+</section>
+
+<section>
+    <h2>Async/Await</h2>
+    <ul>
+        <li>This feel's weird if you haven't seen it before</li>
+        <li>Helpful analogy to threads is:</li>
+        <li>"<code>async</code> functions spawn in a new thread to execute that work"</li>
+        <li>"<code>await</code> calls <code>.join()</code> on that thread"</li>
+        <li>This is not how that works at all, useful mental model</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Event Loops</h2>
+    <ul>
+        <li>JS is actually single-threaded</li>
+        <li>Node.js (backend JS runtime) offloads async operations to an <i>EventLoop</i></li>
+    </ul>
+    <img class="move-up-1" src="EventLoop.png" width="650">
+</section>
+
+<section>
+    <h2>Rust Async</h2>
+    <ul>
+        <li>Rust <i>also</i> supports the async/await model</li>
+        <li><code>async</code> + <code>.await</code></li>
+    </ul>
+    <pre class="move-up-2"><code class="language-rust" data-line-numbers="">async fn get_size() -> usize {
+    10
+}
+
+async fn fetch_count() -> usize {
+
+    42 + get_size().await
+}
+
+fn main() {
+    // since this is a compiler generated type
+    // have to let type inference take the wheel
+    let fut = fetch_count();
+}
+</code></pre>
+    
+</section>
+
+
+<section>
+    <h2>Rust Async</h2>
+    <ul>
+        <li><code>async</code> keyword wraps your type in a state machine</li>
+        <li><code>Future</code> types (pending, ready, suspended, etc)</li>
+        <li>By default, <i>none</i> of that code runs in the background</li>
+        <li>Standard library ships the syntax and the <code>Future</code> types</li>
+        <li>Standard library does <i>NOT</i> ship a runtime to execute background code</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Async Runtimes</h2>
+    <ul>
+        <li>Somewhat baffling design decision</li>
+        <li>Have to use third party libraries</li>
+        <li><i>Tokio</i> is the defacto standard</li>
+        <li>Different runtimes are optimized for different purposes</li>
+        <li><code>monoio</code>, <code>smol</code>, etc</li>
+        <li>Import into your project, derive on main, now its async</li>
+        <li>Let's see that:</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Tokio Example</h2>
+    <pre class="move-up-1"><code class="language-rust" data-line-numbers="">async fn say_world() {
+    println!("world");
+}
+
+// tokio = { version = "1", features = ["full"] } in toml
+#[tokio::main]
+async fn main() {
+    // say_world body is not actually executed
+    let op = say_world();
+
+    // this will come first
+    println!("hello");
+
+    // calling await will execute it
+    op.await;
+}</code></pre>
+</section>
+
+<section>
+    <h2>Summary</h2>
+    <ul>
+        <li>Concurrency models differ is abstraction level</li>
+        <li><i>Threads</i> are a common model of work over time</li>
+        <li>Offload work to the OS</li>
+        <li>Concurrency can be a syntactical feature as well</li>
+        <li>Async + Await being the most common approach</li>
+    </ul>
+</section>
+
+<section>
+    <h1>Questions?</h1>
+</section>
+

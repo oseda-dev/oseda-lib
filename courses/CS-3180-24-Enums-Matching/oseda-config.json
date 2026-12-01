@@ -1,0 +1,13 @@
+{
+  "title": "CS-3180-24-Enums-Matching",
+  "author": "ReeseHatfield",
+  "tags": [
+    "ComputerScience",
+    "Engineering",
+    "WSU-CS-3180"
+  ],
+  "last_updated": "2026-11-30T00:09:00.583664069Z",
+  "color": "#0000FF",
+  "description": "An introduction to enums across languages and pattern matching in Rust",
+  "license": "Apache-2.0"
+}

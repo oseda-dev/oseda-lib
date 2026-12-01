@@ -1,0 +1,13 @@
+{
+  "title": "CS-3180-26-Error-Handling-Advanced",
+  "author": "ReeseHatfield",
+  "tags": [
+    "ComputerScience",
+    "Engineering",
+    "WSU-CS-3180"
+  ],
+  "last_updated": "2026-11-30T00:09:15.092544108Z",
+  "color": "#0000FF",
+  "description": "A more in-depth look at idiomatic error handling in Rust, beyond just Result<T>",
+  "license": "Apache-2.0"
+}

@@ -1,0 +1,13 @@
+{
+  "title": "CS-3180-21-Rust-Intro",
+  "author": "ReeseHatfield",
+  "tags": [
+    "ComputerScience",
+    "Engineering",
+    "WSU-CS-3180"
+  ],
+  "last_updated": "2026-11-30T00:08:41.630708006Z",
+  "color": "#0000FF",
+  "description": "A introduction to the Rust programming language (in the context of a comparative languages course)",
+  "license": "Apache-2.0"
+}

@@ -1,0 +1,295 @@
+
+
+<section>
+    <h1>Memory Management</h1>
+    <h2>CS-3180</h2>
+</section>
+
+<section>
+    <h2>Memory</h2>
+    <div class="horizontal-container">
+
+        <ul>
+            <li>Before we can talk about how Rust manages memory</li>
+            <li>We need to talk about how other languages handle memory</li>
+            <li>Follow through the years how memory patterns have changed</li>
+        </ul>
+        <img src="ferris.png" width="300">
+
+    </div>
+</section>
+
+<section>
+    <h2>Early Days</h2>
+    <ul>
+        <li>Every time we create anything</li>
+        <li>Local primitive type (int, float, etc)</li>
+        <li>Or a more complex instance type</li>
+        <li>(think structs in C)</li>
+        <li>We create memory for that</li>
+        <li>"Create" is a strong word</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Allocation</h2>
+    <ul>
+        <li>When we allocate memory</li>
+        <li>We are carving out a chunk of (virtual) memory</li>
+        <li>(More on 'where' later)</li>
+        <li>"This is where this label lives"</li>
+        <li>Tells us how to interpret the data at that point</li>
+    </ul>
+    <img class="move-up-1" src="Memory1.png">
+</section>
+
+<section>
+    <h2>Accessing</h2>
+    <ul>
+        <li>Languages like C/++, allow you to access data outside of that range</li>
+        <li>Your operating system gets really mad at you though, <code>SEGMENTATION_FAULT</code></li>
+    </ul>
+    <pre class="move-up-1"><code class="language-c" data-line-numbers="">int main() {
+    int arr[5] = {1, 2, 3, 4, 5};
+    // small index out of bounds might not actually segfault, TIL
+    arr[999999] = 30; 
+
+    return 0;
+}</code></pre>
+</section>
+
+<section>
+    <h2>Issues</h2>
+    <ul>
+        <li>Just a peek into the memory problems of C</li>
+        <li>(I'm sure you are familiar, post DSA)</li>
+        <li>Different languages will handle this differently</li>
+        <li>Real problem is how you handle cleaning up this memory later</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Differences</h2>
+    <ul>
+        <li>Most "real" applications are long-running</li>
+        <li>Once that memory is gone, it should be freed up</li>
+        <li>Otherwise a long-running process will consume infinite memory</li>
+        <li>How do you free the memory?</li>
+        <li>How do you even know if the memory is available to be freed?</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Scope</h2>
+    <ul>
+        <li>"Once it leaves scope, its done"</li>
+        <li>This works for local stack variables</li>
+        <li>But what about Heap allocated data?</li>
+        <li>Let's see how that shakes out</li>
+    </ul>
+</section>
+
+<section>
+    <h2 class="move-up-1">Lifetimes</h2>
+    <ul>
+        <li>Consider the scope of <code>value</code></li>
+        <li>Outlives the scope it is used it</li>
+    </ul>
+    <pre class="move-up-1"><code class="language-c" data-line-numbers="">// mallocs some data (heap)
+// put the value at that address on the heap
+int* create_heap_integer(int value) {
+    int *ptr = (int*)malloc(sizeof(int));
+    *ptr = value;
+
+    return ptr;
+}
+
+int main() {
+    int *my_number = create_heap_integer(42);
+
+    printf("Value stored on the heap: %d\n", *my_number);
+
+    return 0;
+}</code></pre>
+</section>
+
+<section>
+    <h2>Stack/Heap Memory</h2>
+    <ul>
+        <li>This is the defining characteristic of heap memory</li>
+        <li>(aside from its physical/virtual location)</li>
+        <li>Stack memory can be dropped once it leaves scope*</li>
+        <li>A heap is necessary to keep data that outlives its scope</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Static Memory</h2>
+    <ul>
+        <li>Also, what about static memory?</li>
+        <li>Static memory is effectively valid <i>everywhere</i></li>
+        <li>I can always do <code>Class.StaticField</code>, in Java</li>
+        <li>You can't free static memory the same way</li>
+        <li>What does this look like?</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Memory Layout</h2>
+    <div class="horizontal-container">
+        <ul>
+            <li>Stack grows "Down" starting higher</li>
+            <li>Heap grows "Up" starting lower</li>
+            <li>Static data lives below that, the code below that</li>            
+            <li>Stored in different virtual spaces</li>
+        </ul>
+        <img width="300" class="move-up-1" src="Memory2.png">
+    </div>
+</section>
+
+<section>
+    <h2>Manual Management</h2>
+    <ul>
+        <li>How do we handle these difference?</li>
+        <li>C/++ says "it's not my problem"</li>
+        <li><code>malloc</code> to create</li>
+        <li>The developer is responsible for <code>free</code>ing the memory</li>
+        <li>"Assembly works this way, so you shall too":(</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Management Concerns</h2>
+    <ul>
+        <li>Improperly managing you memory can cause:</li>
+        <li>Memory leaks: Memory is <i>never properly freed</i></li>
+        <li>Heap grows forever</li>
+        <li>Use-After-Free Error: freeing memory that shouldn't be</li>
+        <li>Access memory you don't "own"</li>
+        <li>This is the source of CVE's we talked about</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Automatic Management</h2>
+    <ul>
+        <li>Is there a better way?</li>
+        <li>Could you build a system to handle this for you?</li>
+        <li>What would that even look like?</li>
+        <li>Enter: Garbage Collection</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Garbage Collection</h2>
+    <ul>
+        <li><i>Garbage Collection</i> is a memory management technique that allows for memory to be automatically freed</li>
+        <li>Popularized by Java in the 90s</li>
+        <li>You'll never guess what the first garbage collected language was...</li>
+        <li class="fragment">Lisp!</li>
+        <li class="fragment">Timeline is a little off, the shift was not a linear process</li>
+    </ul>
+</section>
+
+
+<section>
+    <h2>Java</h2>
+    <div class="horizontal-container">
+
+        <ul>
+            <li>You never had to worry about this in Java</li>
+            <li>Handled it for you</li>
+            <li>How does it handle this?</li>
+            <li>It can't be as simple as checking if data is in scope</li>
+        <li>All non-primitives are heap allocated*</li>
+    </ul>
+    <div style="width: 200px; height: 200px; position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        <div style="width: 200px; height: 200px; border: 2px dashed #bd93f9; border-radius: 50%; animation: pulse 4s infinite ease-in-out; position: absolute; box-sizing: border-box;"></div>
+        <div style="width: 150px; height: 150px; background: radial-gradient(circle, rgba(189, 147, 249, 0.4) 0%, transparent 70%); border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; z-index: 1;">
+            <svg viewBox="0 0 100 100" style="width: 100px; height: 100px; overflow: visible;">
+                <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-size="100">🗑️</text>
+            </svg>
+        </div>
+    </div>
+</div>
+
+</section>
+
+<section>
+    <h2>Reachability</h2>
+    <ul>
+        <li>Java needs to determine what valid memory regions are currently <i>reachable</i></li>
+        <li>Starts at the "roots" of the program</li>
+        <li>Looks at things in <i>current</i> scope </li>
+        <li>(Locals, pointers in scope to heap, static memory</li>
+        <li>Traces these, recursively tracks references</li>
+        <li>Count how many references are active</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Mark</h2>
+    <ul>
+        <li>Every memory region it can find from these reference</li>
+        <li>It <i>marks</i> as being "active", valid data still in scope</li>
+        <li>Carves out a subset of memory</li>
+    </ul>
+    <img class="move-up-1" src="Memory3.png">
+</section>
+
+<section>
+    <h2>Sweep</h2>
+    <ul>
+        <li>Perform a linear <i>sweep</i> over all the memory</li>
+        <li>Free all memory that was never marked</li>
+        <li>Memory that has 0 active references</li>
+    </ul>
+    <img src="Memory4.png">
+</section>
+
+<section>
+    <h2>Costly Operation</h2>
+    <ul>
+        <li><i>Mark and Sweep</i> is a comically expensive algorithm</li>
+        <li>No amount of optimization fixes a linear memory sweep</li>
+        <li>Not much rhyme or reason to this, just run it periodically*</li>
+        <li>Hack that makes the programers life easier</li>
+        <li>Doesn't prevent memory leaks, but it helps</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Legacy</h2>
+    <ul>
+        <li>This is the best solution we had for decades</li>
+        <li>"Memory is cheap and will always be cheap!!"</li>
+        <li>Garbage collected languages: Java, JS, Python, Go, C#, ...</li>
+        <li>Rust does neither of these</li>
+    </ul>
+    <img width="300" src="ferris.png">
+</section>
+
+<section>
+    <h2>Importance of Memory</h2>
+    <ul>
+        <li>Good programmers will alway keep memory in the back of their mind</li>
+        <li>Rust forces this upon you with their system</li>
+        <li>We will go in depth with this next time</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Summary</h2>
+    <ul>
+        <li>Three distinct types of memory* (good starting abstraction)</li>
+        <li>Stack's lifetime is the current scope</li>
+        <li>Heap's lifetime outlives its scope</li>
+        <li>Static data has an effectively infinite lifetime</li>
+        <li>Manual management memory with <code>malloc</code> + <code>free</code></li>
+        <li>Garbage Collection via <i>Mark and Sweep</i> algorithm</li>
+    </ul>
+</section>
+
+<section>
+    <h1>Questions?</h1>
+</section>

@@ -1,0 +1,13 @@
+{
+  "title": "CS-3180-20-Reflection",
+  "author": "ReeseHatfield",
+  "tags": [
+    "ComputerScience",
+    "Engineering",
+    "WSU-CS-3180"
+  ],
+  "last_updated": "2026-11-30T00:08:35.220408229Z",
+  "color": "#0000FF",
+  "description": "An introduction to reflection across different programming languages (but mostly Java) as a metaprogramming technique.",
+  "license": "Apache-2.0"
+}
